@@ -4,7 +4,7 @@
 
 ## Read first
 
-- [DESIGN.md](DESIGN.md): token rules and copy rules
+- [DESIGN.md](DESIGN.md): token rules, depth and light, type, copy rules
 - [tokens/tokens.json](tokens/tokens.json): token dials (brand color, neutral temperature, radius, type scale, density)
 - [src/tokens.css](src/tokens.css): generated token CSS. For checking names, do not edit
 - [src/screens/](src/screens/): screen files, one screen per file
@@ -16,7 +16,9 @@
 - type/scale: use only `--text-*` steps for type size
 - touch/min-44: touch targets are at least 44px tall
 - copy/no-emdash: no em-dashes
-- font/no-serif: no serif fonts
+- font/no-serif: no serif fonts (font is `--font-sans`, Pretendard)
+- Depth comes from `--edge-hi` (light top edge) and surface brightness steps. The light `--stage-light` appears in one place per screen, dark mode only. No glass surfaces or glows
+- Dark is the default (`data-theme="dark"`). Check that light mode holds up too
 
 ## Workflow
 

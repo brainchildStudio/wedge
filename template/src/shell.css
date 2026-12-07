@@ -95,7 +95,7 @@
 .role { gap: var(--space-2); align-content: start; padding: var(--space-4); }
 .role-desc { margin: 0; color: var(--text-muted); }
 .role-head { display: flex; align-items: center; gap: var(--space-3); }
-.role-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.role-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
 .stats { grid-template-columns: minmax(0, 1fr); padding: var(--space-3); gap: var(--space-2); }
 .stats > li { display: grid; }
 .stats .ui-card { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); grid-template-areas: "num label" "num note"; column-gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); gap: 0 var(--space-3); }
@@ -112,13 +112,22 @@
 @media (min-width: 64rem) {
   /* 홈: 내용이 화면보다 길면 홈 안에서만 스크롤, 남는 높이는 큰 패널이 가운데 정렬로 흡수 */
   .home { height: 100%; overflow: auto; grid-template-rows: minmax(min-content, 1fr) auto; }
-  .hero-body { flex: 1; align-content: center; }
-  .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); }
-  .home-cards { grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr); align-items: stretch; }
+  .hero-body { flex: 1; align-content: center; align-items: stretch; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); }
+  /* 아래 줄: 역할 카드는 내용 높이, 지금 상태는 2x2 로 눕혀 두 칸의 높이를 비슷하게 */
+  .hero-out { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .hero-code { min-height: 8rem; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 80rem) {
+  .home-cards { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1.6fr); align-items: stretch; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; flex: 1; }
+  .stats .ui-card { height: 100%; }
 }
 @media (min-width: 64rem) and (min-height: 60rem) {
-  .hero-code { min-height: 28vh; }
   .hero-body { max-width: 76rem; }
+  .hero-body { gap: var(--space-7); padding: max(var(--space-7), 8vh) var(--space-6); }
+  .hero-form, .hero-out { gap: var(--space-5); }
+  .hero-code { min-height: 12rem; }
 }
 @media (min-width: 64rem) and (max-height: 52rem) {
   .role-desc { font-size: var(--text-sm); }

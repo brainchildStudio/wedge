@@ -4,7 +4,7 @@
 
 ## 먼저 읽을 것
 
-- [DESIGN.md](DESIGN.md): 토큰 사용 규칙과 문구 규칙
+- [DESIGN.md](DESIGN.md): 토큰 사용 규칙, 깊이와 빛, 글꼴, 문구 규칙
 - [tokens/tokens.json](tokens/tokens.json): 토큰 다이얼(브랜드 색, 중성색, 반경, 글자 크기 배율, 밀도)
 - [src/tokens.css](src/tokens.css): 생성된 토큰 CSS. 이름 확인용이고 직접 고치지 않음
 - [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나
@@ -17,7 +17,9 @@
 - touch/min-44: 누르는 것은 높이 44px 이상
 - copy/button-noun: 버튼 문구는 명사형
 - copy/no-emdash: 긴 줄표 금지
-- font/no-serif: 세리프 글꼴 금지
+- font/no-serif: 세리프 글꼴 금지(글꼴은 `--font-sans`, Pretendard)
+- 깊이는 `--edge-hi`(위쪽 밝은 선)와 면 밝기 차로. 빛 `--stage-light` 는 어둡게에서 화면당 한 곳만. 유리 면, 글로우 금지
+- 기본은 어둡게(`data-theme="dark"`). 밝게에서도 깨지지 않는지 확인
 
 ## 작업 순서
 

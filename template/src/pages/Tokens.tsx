@@ -209,167 +209,167 @@ export default function Tokens() {
           </header>
 
           <div className="tk-stage tk-scope panel" data-scroll data-theme={theme}>
-          <section id="tk-color" className="tk-sec" aria-labelledby="tk-color-h">
-            <h2 id="tk-color-h">{c.color.title}</h2>
-            <p className="hint">{c.color.lead}</p>
-            <div className="tk-roles">
-              {ROLES.map((role) => (
-                <article key={role.id} className="tk-role">
+            <section id="tk-color" className="tk-sec" aria-labelledby="tk-color-h">
+              <h2 id="tk-color-h">{c.color.title}</h2>
+              <p className="hint">{c.color.lead}</p>
+              <div className="tk-roles">
+                {ROLES.map((role) => (
+                  <article key={role.id} className="tk-role">
+                    <header>
+                      <h3>{c.color.roles[role.id].name}</h3>
+                      <p className="hint">{c.color.roles[role.id].note}</p>
+                      <div className="tk-modes" aria-hidden="true"><span>{c.light}</span><span>{c.dark}</span></div>
+                    </header>
+                    {role.rows.map((row) => (
+                      <div key={row.name} className="tk-pair">
+                        <VarName name={row.name} api={api} />
+                        <Tile row={row} mode="light" val={val} />
+                        <Tile row={row} mode="dark" val={val} />
+                      </div>
+                    ))}
+                  </article>
+                ))}
+
+                <article className="tk-role">
                   <header>
-                    <h3>{c.color.roles[role.id].name}</h3>
-                    <p className="hint">{c.color.roles[role.id].note}</p>
-                    <div className="tk-modes" aria-hidden="true"><span>{c.light}</span><span>{c.dark}</span></div>
+                    <h3>{c.color.contrast.title}</h3>
+                    <p className="hint">{c.color.contrast.note}</p>
+                    <div className="tk-modes tk-modes-ratio" aria-hidden="true"><span>{c.light}</span><span>{c.dark}</span></div>
                   </header>
-                  {role.rows.map((row) => (
-                    <div key={row.name} className="tk-pair">
-                      <VarName name={row.name} api={api} />
-                      <Tile row={row} mode="light" val={val} />
-                      <Tile row={row} mode="dark" val={val} />
+                  {CONTRAST.map((r) => (
+                    <div key={r.id} className="tk-ratio">
+                      <span>{c.color.contrast.rows[r.id]}</span>
+                      {([r.light, r.dark] as const).map((k, i) => {
+                        const v = built.contrasts[k] ?? 0;
+                        return (
+                          <span key={k} className="tk-ratio-v" data-pass={v >= 4.5}>
+                            <b>{v.toFixed(1)}</b>
+                            <small>{v >= 4.5 ? c.color.contrast.pass : c.color.contrast.fail}</small>
+                            <span className="sr-only">{i ? c.dark : c.light}</span>
+                          </span>
+                        );
+                      })}
                     </div>
                   ))}
                 </article>
-              ))}
+              </div>
 
-              <article className="tk-role">
-                <header>
-                  <h3>{c.color.contrast.title}</h3>
-                  <p className="hint">{c.color.contrast.note}</p>
-                  <div className="tk-modes tk-modes-ratio" aria-hidden="true"><span>{c.light}</span><span>{c.dark}</span></div>
-                </header>
-                {CONTRAST.map((r) => (
-                  <div key={r.id} className="tk-ratio">
-                    <span>{c.color.contrast.rows[r.id]}</span>
-                    {([r.light, r.dark] as const).map((k, i) => {
-                      const v = built.contrasts[k] ?? 0;
+              <h3 className="tk-sub">{c.color.rampTitle}</h3>
+              {(["neutral", "accent"] as const).map((p) => (
+                <div key={p} className="tk-ramp-wrap">
+                  <p className="hint">{p === "neutral" ? c.color.rampNeutral : c.color.rampBrand}</p>
+                  <div className="tk-ramp">
+                    {ramp(p).map((r) => {
+                      const step = r.name.split("-")[1];
+                      const key = `--${r.name}`;
                       return (
-                        <span key={k} className="tk-ratio-v" data-pass={v >= 4.5}>
-                          <b>{v.toFixed(1)}</b>
-                          <small>{v >= 4.5 ? c.color.contrast.pass : c.color.contrast.fail}</small>
-                          <span className="sr-only">{i ? c.dark : c.light}</span>
-                        </span>
+                        <button key={r.name} type="button" className="tk-step" onClick={() => api.copy(key, key)} aria-label={`${c.copyName}: ${key}`} data-done={api.done === key || undefined}>
+                          <i style={style({ "--tk-bg": r.value ?? "" })} />
+                          <small>{api.done === key ? c.copied : step}</small>
+                        </button>
                       );
                     })}
                   </div>
+                </div>
+              ))}
+            </section>
+
+            <section id="tk-type" className="tk-sec" aria-labelledby="tk-type-h">
+              <h2 id="tk-type-h">{c.type.title}</h2>
+              <p className="hint">{c.type.lead}</p>
+              <div className="tk-list">
+                {group("text").map((r) => (
+                  <div key={r.name} className="tk-type-row">
+                    <VarName name={r.name} api={api} />
+                    <span className="tk-val">{r.value}</span>
+                    <span className="tk-type-sample" style={style({ fontSize: `var(--${r.name})` })}>{c.type.sample}</span>
+                  </div>
                 ))}
-              </article>
-            </div>
-
-            <h3 className="tk-sub">{c.color.rampTitle}</h3>
-            {(["neutral", "accent"] as const).map((p) => (
-              <div key={p} className="tk-ramp-wrap">
-                <p className="hint">{p === "neutral" ? c.color.rampNeutral : c.color.rampBrand}</p>
-                <div className="tk-ramp">
-                  {ramp(p).map((r) => {
-                    const step = r.name.split("-")[1];
-                    const key = `--${r.name}`;
-                    return (
-                      <button key={r.name} type="button" className="tk-step" onClick={() => api.copy(key, key)} aria-label={`${c.copyName}: ${key}`} data-done={api.done === key || undefined}>
-                        <i style={style({ "--tk-bg": r.value ?? "" })} />
-                        <small>{api.done === key ? c.copied : step}</small>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
-            ))}
-          </section>
+              <div className="tk-fonts">
+                {group("font").map((r) => (
+                  <div key={r.name} className="tk-font">
+                    <VarName name={r.name} api={api} />
+                    <small>{r.name === "font-mono" ? c.type.mono : c.type.sans}</small>
+                    <p style={style({ fontFamily: `var(--${r.name})` })}>{r.name === "font-mono" ? c.type.monoSample : c.type.sample}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <section id="tk-type" className="tk-sec" aria-labelledby="tk-type-h">
-            <h2 id="tk-type-h">{c.type.title}</h2>
-            <p className="hint">{c.type.lead}</p>
-            <div className="tk-list">
-              {group("text").map((r) => (
-                <div key={r.name} className="tk-type-row">
-                  <VarName name={r.name} api={api} />
-                  <span className="tk-val">{r.value}</span>
-                  <span className="tk-type-sample" style={style({ fontSize: `var(--${r.name})` })}>{c.type.sample}</span>
-                </div>
-              ))}
-            </div>
-            <div className="tk-fonts">
-              {group("font").map((r) => (
-                <div key={r.name} className="tk-font">
-                  <VarName name={r.name} api={api} />
-                  <small>{r.name === "font-mono" ? c.type.mono : c.type.sans}</small>
-                  <p style={style({ fontFamily: `var(--${r.name})` })}>{r.name === "font-mono" ? c.type.monoSample : c.type.sample}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+            <section id="tk-space" className="tk-sec" aria-labelledby="tk-space-h">
+              <h2 id="tk-space-h">{c.space.title}</h2>
+              <p className="hint">{c.space.lead}</p>
+              <div className="tk-list">
+                {group("space").map((r) => (
+                  <div key={r.name} className="tk-space-row">
+                    <VarName name={r.name} api={api} />
+                    <span className="tk-val">{r.value}</span>
+                    <span className="tk-bar-track"><i className="tk-bar" style={style({ width: `var(--${r.name})` })} /></span>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <section id="tk-space" className="tk-sec" aria-labelledby="tk-space-h">
-            <h2 id="tk-space-h">{c.space.title}</h2>
-            <p className="hint">{c.space.lead}</p>
-            <div className="tk-list">
-              {group("space").map((r) => (
-                <div key={r.name} className="tk-space-row">
-                  <VarName name={r.name} api={api} />
-                  <span className="tk-val">{r.value}</span>
-                  <span className="tk-bar-track"><i className="tk-bar" style={style({ width: `var(--${r.name})` })} /></span>
-                </div>
-              ))}
-            </div>
-          </section>
+            <section id="tk-shape" className="tk-sec" aria-labelledby="tk-shape-h">
+              <h2 id="tk-shape-h">{c.shape.title}</h2>
 
-          <section id="tk-shape" className="tk-sec" aria-labelledby="tk-shape-h">
-            <h2 id="tk-shape-h">{c.shape.title}</h2>
+              <h3 className="tk-sub">{c.shape.radius}</h3>
+              <div className="tk-cards">
+                {group("radius").map((r) => (
+                  <div key={r.name} className="tk-shape">
+                    <i className="tk-radius" style={style({ borderRadius: `var(--${r.name})` })} />
+                    <VarName name={r.name} api={api} />
+                    <span className="tk-val">{r.name === "radius-full" ? "full" : r.value}</span>
+                  </div>
+                ))}
+              </div>
 
-            <h3 className="tk-sub">{c.shape.radius}</h3>
-            <div className="tk-cards">
-              {group("radius").map((r) => (
-                <div key={r.name} className="tk-shape">
-                  <i className="tk-radius" style={style({ borderRadius: `var(--${r.name})` })} />
-                  <VarName name={r.name} api={api} />
-                  <span className="tk-val">{r.name === "radius-full" ? "full" : r.value}</span>
-                </div>
-              ))}
-            </div>
+              <h3 className="tk-sub">{c.shape.shadow}</h3>
+              <div className="tk-cards">
+                {group("shadow").map((r) => (
+                  <div key={r.name} className="tk-shape">
+                    <i className="tk-shadow" style={style({ boxShadow: `var(--${r.name})` })} />
+                    <VarName name={r.name} api={api} />
+                  </div>
+                ))}
+              </div>
 
-            <h3 className="tk-sub">{c.shape.shadow}</h3>
-            <div className="tk-cards">
-              {group("shadow").map((r) => (
-                <div key={r.name} className="tk-shape">
-                  <i className="tk-shadow" style={style({ boxShadow: `var(--${r.name})` })} />
-                  <VarName name={r.name} api={api} />
-                </div>
-              ))}
-            </div>
+              <h3 className="tk-sub">{c.shape.stroke}</h3>
+              <div className="tk-list">
+                {group("stroke").map((r) => (
+                  <div key={r.name} className="tk-space-row">
+                    <VarName name={r.name} api={api} />
+                    <span className="tk-val">{r.value}</span>
+                    <span className="tk-bar-track"><i className="tk-stroke" style={style({ borderTopWidth: `var(--${r.name})` })} /></span>
+                  </div>
+                ))}
+              </div>
 
-            <h3 className="tk-sub">{c.shape.stroke}</h3>
-            <div className="tk-list">
-              {group("stroke").map((r) => (
-                <div key={r.name} className="tk-space-row">
-                  <VarName name={r.name} api={api} />
-                  <span className="tk-val">{r.value}</span>
-                  <span className="tk-bar-track"><i className="tk-stroke" style={style({ borderTopWidth: `var(--${r.name})` })} /></span>
-                </div>
-              ))}
-            </div>
+              <h3 className="tk-sub">{c.shape.control}</h3>
+              <div className="tk-space-row">
+                <VarName name="control-h" api={api} />
+                <span className="tk-val">{by.get("control-h")?.value}</span>
+                <span className="tk-bar-track"><i className="tk-control" /></span>
+              </div>
 
-            <h3 className="tk-sub">{c.shape.control}</h3>
-            <div className="tk-space-row">
-              <VarName name="control-h" api={api} />
-              <span className="tk-val">{by.get("control-h")?.value}</span>
-              <span className="tk-bar-track"><i className="tk-control" /></span>
-            </div>
+              <h3 className="tk-sub">{c.shape.motion}</h3>
+              <div className="tk-space-row">
+                <VarName name="motion-fast" api={api} />
+                <span className="tk-val">{by.get("motion-fast")?.value}</span>
+                <span className="tk-motion">
+                  <span className="tk-bar-track"><i className="tk-dot" data-on={playing || undefined} /></span>
+                  <Button variant="secondary" onClick={() => setPlaying((v) => !v)}>{c.shape.play}</Button>
+                </span>
+              </div>
 
-            <h3 className="tk-sub">{c.shape.motion}</h3>
-            <div className="tk-space-row">
-              <VarName name="motion-fast" api={api} />
-              <span className="tk-val">{by.get("motion-fast")?.value}</span>
-              <span className="tk-motion">
-                <span className="tk-bar-track"><i className="tk-dot" data-on={playing || undefined} /></span>
-                <Button variant="secondary" onClick={() => setPlaying((v) => !v)}>{c.shape.play}</Button>
-              </span>
-            </div>
-
-            <h3 className="tk-sub">{c.shape.overlay}</h3>
-            <div className="tk-space-row">
-              <VarName name="overlay" api={api} />
-              <span className="tk-val">{c.shape.overlayNote}</span>
-              <span className="tk-bar-track tk-veil"><i /></span>
-            </div>
-          </section>
+              <h3 className="tk-sub">{c.shape.overlay}</h3>
+              <div className="tk-space-row">
+                <VarName name="overlay" api={api} />
+                <span className="tk-val">{c.shape.overlayNote}</span>
+                <span className="tk-bar-track tk-veil"><i /></span>
+              </div>
+            </section>
           </div>
         </div>
       </div>
