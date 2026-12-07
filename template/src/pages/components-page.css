@@ -27,8 +27,10 @@
   .cp-dials[hidden] { display: flex; }
 }
 @media (min-width: 64rem) and (max-width: 83.99rem) {
-  .cp-dials:not([hidden]) { position: absolute; inset-block: var(--space-3); right: var(--space-3); width: 17rem; z-index: 5; box-shadow: var(--shadow-2); }
-  .page { position: relative; }
+  /* 머리 아래 오른쪽 칸 위에 겹쳐 떠 있음. 머리의 열기 버튼은 가리지 않고, 길면 안에서 스크롤 */
+  .cp-list { grid-column: 1; grid-row: 2; }
+  .cp-main { grid-column: 2; grid-row: 2; }
+  .cp-dials:not([hidden]) { grid-column: 2; grid-row: 2; justify-self: end; width: 17rem; max-height: 100%; z-index: 5; overflow-y: auto; box-shadow: var(--shadow-2); }
 }
 
 /* 목록: 모바일은 가로 띠, PC 는 패널 안 세로 목록 */

@@ -79,13 +79,13 @@
 
 /* 큰 패널: 입력 우물과 알약 버튼. 빛(stage-light)은 입력 쪽 뒤에만 */
 .hero { position: relative; isolation: isolate; }
-.hero-body { flex: 1; display: grid; gap: var(--space-5); padding: var(--space-5); align-content: center; }
+.hero-body { display: grid; gap: var(--space-5); width: 100%; max-width: 68rem; margin-inline: auto; padding: var(--space-5); }
 .hero-form, .hero-out { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .hero-form { position: relative; isolation: isolate; }
-.hero::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0 0; height: 60%; border-radius: inherit; background: radial-gradient(closest-side at 25% 100%, var(--stage-light), transparent); opacity: 0.5; pointer-events: none; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; height: 100%; border-radius: inherit; background: radial-gradient(closest-side at 30% 70%, var(--stage-light), transparent); opacity: 0.5; pointer-events: none; }
 .hero-title { margin: 0; font-size: clamp(var(--text-2xl), 5vw, var(--text-4xl)); font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
 .hero-lead { margin: 0; color: var(--text-muted); max-width: 32rem; }
-.hero-code { min-height: 9rem; overflow-x: auto; }
+.hero-code { min-height: 8rem; overflow-x: auto; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
 .home-cards { display: grid; gap: var(--panel-gap); min-width: 0; }
@@ -96,21 +96,29 @@
 .role-desc { margin: 0; color: var(--text-muted); }
 .role-head { display: flex; align-items: center; gap: var(--space-3); }
 .role-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-3); gap: var(--space-2); }
+.stats { grid-template-columns: minmax(0, 1fr); padding: var(--space-3); gap: var(--space-2); }
 .stats > li { display: grid; }
-.stats .ui-card { padding: var(--space-3); gap: 0; }
-.stat-num { font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.stat-label { font-weight: 600; font-size: var(--text-sm); }
-.stats .hint { display: none; }
+.stats .ui-card { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); grid-template-areas: "num label" "num note"; column-gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); gap: 0 var(--space-3); }
+.stat-num { grid-area: num; font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-label { grid-area: label; font-weight: 600; font-size: var(--text-sm); }
+.stats .hint { grid-area: note; font-size: var(--text-xs); }
 
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 48rem) {
   .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 64rem) {
-  .home { grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  /* 홈: 내용이 화면보다 길면 홈 안에서만 스크롤, 남는 높이는 큰 패널이 가운데 정렬로 흡수 */
+  .home { height: 100%; overflow: auto; grid-template-rows: minmax(min-content, 1fr) auto; }
+  .hero-body { flex: 1; align-content: center; }
   .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); }
-  .home-cards { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
-  .stats { flex: 1; }
+  .home-cards { grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr); align-items: stretch; }
+}
+@media (min-width: 64rem) and (min-height: 60rem) {
+  .hero-code { min-height: 28vh; }
+  .hero-body { max-width: 76rem; }
 }
 @media (min-width: 64rem) and (max-height: 52rem) {
   .role-desc { font-size: var(--text-sm); }
