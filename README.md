@@ -1,14 +1,68 @@
-# Wedge (웨지)
+# Wedge
 
-`npm create wedge my-design` 한 줄로, 팀이 AI 와 함께 쓰는 디자인 작업 웹(토큰, 컴포넌트, 화면 모음, 규칙)을 세우는 생성기. 현재 M4(실측, 말투 검사, 스킬, 헤드리스 확인 연결)까지.
+Scaffold a design workspace your team shares with AI agents, in one command.
 
 ```bash
-npm create wedge my-design            # 이름, 색, 언어를 물음
-node bin/create.mjs my-design --yes --name "My Design" --color "#4f46e5" --lang ko
+npm create wedge my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
-- `template/`: 생성될 앱(Vite + React + TypeScript). `__NAME__ __SLUG__ __COLOR__ __LANG__ __REPO__ __REFERENCE__` 를 치환(`--from <주소>` 로 참고 사이트 기록, 끝에 `pnpm measure <주소> --write` 안내)
-- `template/_en/`: 언어 en 일 때 덮어쓰는 영어 문서
-- `tests/`: 생성기 시험 `pnpm test`
-- 계획 정본: 스튜디오 조사 폴더의 starter-kit-plan.md
+The generator asks for a name, a brand color and a language (Korean or English). You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.
+
+- **Tokens**: a few dials in `tokens/tokens.json` (brand, secondary, neutral temperature, radius, type scale, density) become 75 tokens for light and dark.
+- **Components**: 12 basics that follow the dials. `pnpm lint` keeps screens on tokens.
+- **Screens and flows**: one file per screen in `src/screens/`, flows drawn from each screen's `meta.next`.
+- **Changes and review**: change log from `git log`, review comments saved as JSON files in the repo (no server).
+- **Rules for agents**: `DESIGN.md`, `llms.txt`, `AGENTS.md` and six skills in `.claude/skills/` and `.agents/skills/`.
+- **Measure**: `pnpm measure <url> --write` reads first tokens from a reference site (needs Chrome).
+- **Check**: `pnpm shots` captures phone 390 and PC 1440 and flags overflow, small touch targets and low contrast.
+- **Figma**: `pnpm figma push | pull | read` sends tokens to Figma variables and back.
+
+Start from a reference site:
+
+```bash
+npm create wedge my-design -- --from https://example.com
+cd my-design && pnpm install && pnpm measure --write
+```
+
+Options: `--yes --name "My Design" --color "#4f46e5" --secondary "#ec4899" --lang en --repo owner/name --from <url>`.
+
+Requires Node 20+ and pnpm.
+
+- Site: https://wedge.brainchild.studio
+- Docs: https://brainchild.studio/docs
+
+## Develop
+
+- `bin/create.mjs`: the generator, no dependencies
+- `template/`: the generated app. `template/_en/` overrides docs when the language is English
+- `landing/`: the landing page
+- `pnpm test`: runs the generator into a temp folder and checks the output
+
+## License
+
+MIT. The bundled Pretendard font is under the SIL OFL 1.1 (`template/public/fonts/OFL.txt`).
+
+---
+
+# 웨지
+
+팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 명령 한 줄로 세웁니다.
+
+```bash
+npm create wedge my-design
+cd my-design && pnpm install && pnpm dev
+```
+
+이름, 브랜드 색, 언어(한국어·영어)를 묻고, 여덟 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마)를 가진 Vite + React + TypeScript 앱을 만듭니다.
+
+- **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 75개가 됩니다.
+- **컴포넌트**: 다이얼을 따라가는 기본 12종. `pnpm lint` 가 화면이 토큰만 쓰는지 검사합니다.
+- **화면과 흐름도**: `src/screens/` 에 화면당 파일 하나, 각 화면의 `meta.next` 로 흐름도를 그립니다.
+- **변경 기록과 리뷰**: 변경 기록은 `git log` 에서, 리뷰 댓글은 레포 안 JSON 파일로 저장합니다(서버 없음).
+- **에이전트용 규칙**: `DESIGN.md`, `llms.txt`, `AGENTS.md` 와 `.claude/skills/`, `.agents/skills/` 의 스킬 여섯 개.
+- **실측**: `pnpm measure <주소> --write` 로 참고 사이트에서 첫 토큰을 읽습니다(Chrome 필요).
+- **확인**: `pnpm shots` 가 폰 390·PC 1440 을 찍고 넘침, 작은 터치 영역, 낮은 대비를 잡습니다.
+- **피그마**: `pnpm figma push | pull | read` 로 토큰을 Figma 변수로 보냈다가 되돌립니다.
+
+Node 20 이상과 pnpm 이 필요합니다. 라이선스는 MIT, 함께 든 Pretendard 글꼴은 SIL OFL 1.1 입니다.
