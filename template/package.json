@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
-    "dev": "node scripts/build-tokens.mjs && vite",
-    "build": "node scripts/build-tokens.mjs && tsc --noEmit && vite build",
+    "dev": "node scripts/build-tokens.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && vite",
+    "build": "node scripts/build-tokens.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "node scripts/ds-lint.mjs"
+    "lint": "node scripts/ds-lint.mjs --out src/lint.result.json"
   },
   "dependencies": {
     "react": "^19.0.0",

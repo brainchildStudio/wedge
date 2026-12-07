@@ -4,3 +4,4 @@ dist
 # 생성물. pnpm dev / build 앞에서 자동으로 만들어짐
 src/tokens.css
 src/tokens.index.json
+src/lint.result.json

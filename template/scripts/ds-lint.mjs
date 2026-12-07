@@ -1,7 +1,8 @@
 // src 의 CSS, TS, TSX 에서 토큰 밖 값을 찾는다. 하나라도 있으면 종료 코드 1.
+// --out <파일>: 결과를 json 으로도 남김(규칙 화면이 읽음). --soft: 위반이 있어도 종료 코드 0(빌드 앞 생성용)
 // 줄 끝에 ds-lint-ignore 를 적으면 그 줄은 건너뜀(이유를 같이 적을 것).
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,6 +43,18 @@ for (const file of walk(join(root, "src"))) {
   });
 }
 
+const argv = process.argv.slice(2);
+const flag = (k) => argv.indexOf(k);
+const outPath = flag("--out") >= 0 ? resolve(root, argv[flag("--out") + 1]) : null;
+const soft = flag("--soft") >= 0;
+
+if (outPath) {
+  const byRule = {};
+  for (const f of found) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, JSON.stringify({ total: found.length, byRule, ruleIds: RULES.map((r) => r.id), items: found.slice(0, 50) }, null, 2) + "\n");
+}
+
 for (const f of found) console.log(`${f.file}:${f.line}  ${f.rule}  ${f.msg}\n    ${f.text}`);
 console.log(`ds-lint: ${found.length}`);
-process.exit(found.length ? 1 : 0);
+process.exit(found.length && !soft ? 1 : 0);

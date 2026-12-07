@@ -1,34 +1,31 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { buildTokens, type Dials } from "../../scripts/tokens-engine.mjs";
 import { t } from "../copy";
 import { dials as initial } from "../dials";
-import {
-  Button, Card, Chip, Dialog, DialogStatic, EmptyState, Input, List, ListRow, Select, Switch, Table, Tabs, Toast, ToastRegion,
-} from "../components";
+import { Button, Select, Switch } from "../components";
+import { DEMOS, MINIS } from "./components/demos";
+import { GROUPS, IDS, USAGE, groupOf, tokensOf, type CompId } from "./components/meta";
+import "./components-page.css";
 
 const c = t.components;
-const s = c.sample;
-const STATES = ["default", "hover", "focus", "pressed"] as const;
-const mark = (st: string) => (st === "default" ? undefined : st);
+const ui = c.ui;
 
-function Spec({ id, children }: { id: keyof typeof c.sections; children: ReactNode }) {
-  return (
-    <section className="spec">
-      <h2>{c.sections[id].name}</h2>
-      <p className="hint">{c.sections[id].note}</p>
-      <div className="spec-grid">{children}</div>
-    </section>
-  );
-}
+// 고른 컴포넌트는 #/components/<id> 꼴이면 그것을, 아니면 ?component=<id> 를 읽음.
+// 셸이 #/components/<id> 를 아직 못 알아봐서 지금은 ?component= 로 남김(App.tsx 의 current() 를 고치면 해시로 옮길 수 있음)
+const read = (): CompId | null => {
+  const tail = location.hash.split("/")[2];
+  const q = new URLSearchParams(location.search).get("component");
+  const id = (tail ?? q) as CompId | null;
+  return id && (IDS as readonly string[]).includes(id) ? id : null;
+};
 
-function Cell({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="spec-cell">
-      <small>{label}</small>
-      {children}
-    </div>
-  );
-}
+const href = (id: CompId | null) => {
+  const q = new URLSearchParams(location.search);
+  if (id) q.set("component", id);
+  else q.delete("component");
+  const s = q.toString();
+  return `${location.pathname}${s ? `?${s}` : ""}#/components`;
+};
 
 const range = (label: string, value: number, min: number, max: number, step: number, on: (v: number) => void) => (
   <label className="ui-field">
@@ -37,17 +34,124 @@ const range = (label: string, value: number, min: number, max: number, step: num
   </label>
 );
 
+function CopyCode({ code }: { code: string }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(false), 1600);
+    return () => clearTimeout(id);
+  }, [done]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setDone(true);
+    } catch {
+      /* 클립보드를 못 쓰는 환경에서는 코드를 직접 선택해 복사 */
+    }
+  };
+  return (
+    <div className="cp-code">
+      <div className="cp-code-bar">
+        <span>tsx</span>
+        <Button variant="ghost" onClick={copy}>{done ? ui.copied : ui.copy}</Button>
+        <span className="sr-only" role="status">{done ? ui.copied : ""}</span>
+      </div>
+      <pre tabIndex={0}><code>{code}</code></pre>
+    </div>
+  );
+}
+
+function Detail({ id, go }: { id: CompId; go: (id: CompId | null) => (e: MouseEvent) => void }) {
+  const Demo = DEMOS[id];
+  const d = c.detail[id];
+  const tokens = tokensOf(id);
+  const at = IDS.indexOf(id);
+  const prev = IDS[at - 1];
+  const next = IDS[at + 1];
+  return (
+    <article className="cp-detail" aria-labelledby="cp-title">
+      <header className="cp-head">
+        <p className="cp-crumb"><a href={href(null)} onClick={go(null)}>{ui.crumb}</a><span aria-hidden="true"> / </span><span>{String(at + 1).padStart(2, "0")}</span></p>
+        <h2 id="cp-title" className="cp-title">{c.sections[id].name}</h2>
+        <p className="cp-desc">{d.desc}</p>
+      </header>
+
+      <section aria-labelledby="cp-samples">
+        <h3 id="cp-samples" className="cp-h">{ui.samples}</h3>
+        <div className="cp-stage"><Demo /></div>
+      </section>
+
+      <div className="cp-info">
+        <section aria-labelledby="cp-usage" className="cp-usage">
+          <h3 id="cp-usage" className="cp-h">{ui.usage}</h3>
+          <CopyCode code={USAGE[id]} />
+        </section>
+        <section aria-labelledby="cp-tokens">
+          <h3 id="cp-tokens" className="cp-h">{ui.tokens}</h3>
+          <p className="hint cp-note">{ui.tokensNote}</p>
+          <dl className="cp-tokens">
+            {GROUPS.map((g) => {
+              const list = tokens.filter((k) => groupOf(k) === g);
+              return list.length ? (
+                <div key={g} className="cp-token-group">
+                  <dt>{ui.group[g]}</dt>
+                  <dd>
+                    {list.map((k) => (
+                      <code key={k}>{g === "color" && <i className="cp-sw" style={{ background: `var(${k})` }} />}{k}</code>
+                    ))}
+                  </dd>
+                </div>
+              ) : null;
+            })}
+          </dl>
+        </section>
+        <section aria-labelledby="cp-a11y">
+          <h3 id="cp-a11y" className="cp-h">{ui.a11y}</h3>
+          <ul className="cp-a11y">{d.a11y.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+      </div>
+
+      <nav className="cp-pager" aria-label={c.title}>
+        {prev ? <a href={href(prev)} onClick={go(prev)} rel="prev"><small>{ui.prev}</small><span>{c.sections[prev].name}</span></a> : <span />}
+        {next ? <a href={href(next)} onClick={go(next)} rel="next" data-end><small>{ui.next}</small><span>{c.sections[next].name}</span></a> : <span />}
+      </nav>
+    </article>
+  );
+}
+
+function Overview({ go }: { go: (id: CompId | null) => (e: MouseEvent) => void }) {
+  return (
+    <section aria-labelledby="cp-all">
+      <header className="cp-head">
+        <h2 id="cp-all" className="cp-title">{ui.all}</h2>
+        <p className="cp-desc">{ui.allLead}</p>
+      </header>
+      <ul className="cp-all">
+        {IDS.map((id, i) => {
+          const Mini = MINIS[id];
+          return (
+            <li key={id}>
+              <a className="cp-tile" href={href(id)} onClick={go(id)}>
+                <span className="cp-mini" aria-hidden="true"><span inert><Mini /></span></span>
+                <span className="cp-tile-meta">
+                  <span className="cp-num">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="cp-tile-name">{c.sections[id].name}</span>
+                  <span className="cp-tile-note">{c.sections[id].note}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default function Components() {
   const [d, setD] = useState<Dials>(initial);
   const [dark, setDark] = useState(false);
-  const [on, setOn] = useState(true);
-  const [chip, setChip] = useState(0);
-  const [tab, setTab] = useState("overview");
-  const [row, setRow] = useState(0);
-  const [pick, setPick] = useState(false);
-  const [rowId, setRowId] = useState("b");
-  const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState<"default" | "danger" | null>(null);
+  const [dials, setDials] = useState(false);
+  const [id, setId] = useState<CompId | null>(read);
 
   // 다이얼 미리보기: 토큰 CSS 를 하나 더 얹고, 페이지를 떠나면 걷어냄
   useEffect(() => {
@@ -57,14 +161,40 @@ export default function Components() {
     return () => el.remove();
   }, [d]);
 
+  useEffect(() => {
+    const on = () => setId(read());
+    window.addEventListener("popstate", on);
+    window.addEventListener("hashchange", on);
+    return () => {
+      window.removeEventListener("popstate", on);
+      window.removeEventListener("hashchange", on);
+    };
+  }, []);
+
+  const go = (next: CompId | null) => (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    history.pushState(null, "", href(next));
+    setId(next);
+    window.scrollTo({ top: 0 });
+  };
+
   const set = <K extends keyof Dials>(k: K, v: Dials[K]) => setD((p) => ({ ...p, [k]: v }));
-  const cols = s.columns;
 
   return (
-    <>
-      <h1>{c.title}</h1>
-      <p className="lead">{c.lead}</p>
-      <div className="preview" data-theme={dark ? "dark" : undefined}>
+    <div className="cp">
+      <header className="cp-top">
+        <div>
+          <h1>{c.title}</h1>
+          <p className="lead">{c.lead}</p>
+        </div>
+        <button type="button" className="cp-dial-btn" aria-expanded={dials} aria-controls="cp-dials" onClick={() => setDials(!dials)}>
+          <svg className="cp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          {dials ? ui.dialsClose : ui.dialsOpen}
+        </button>
+      </header>
+
+      <div id="cp-dials" className="cp-dials" hidden={!dials}>
         <div className="dial-bar" role="group" aria-label={c.dials.title}>
           <label className="ui-field">
             <span className="ui-label">{c.dials.brand}</span>
@@ -80,186 +210,29 @@ export default function Components() {
           <Button variant="ghost" onClick={() => { setD(initial); setDark(false); }}>{c.dials.reset}</Button>
         </div>
         <p className="hint">{c.previewNote}</p>
-
-        <Spec id="button">
-          {(["primary", "secondary", "ghost", "danger"] as const).map((v) => (
-            <div key={v} className="spec-row">
-              <span className="spec-name">{c.variant[v]}</span>
-              {STATES.map((st) => (
-                <Cell key={st} label={c.state[st]}>
-                  <Button variant={v} data-state={mark(st)}>{s.save}</Button>
-                </Cell>
-              ))}
-              <Cell label={c.state.disabled}><Button variant={v} disabled>{s.save}</Button></Cell>
-            </div>
-          ))}
-        </Spec>
-
-        <Spec id="input">
-          {STATES.map((st) => (
-            <Cell key={st} label={c.state[st]}>
-              <Input label={s.name} placeholder={s.namePlaceholder} hint={s.nameHint} data-state={mark(st)} />
-            </Cell>
-          ))}
-          <Cell label={c.state.error}><Input label={s.name} defaultValue="" error={s.nameError} /></Cell>
-          <Cell label={c.state.disabled}><Input label={s.name} placeholder={s.namePlaceholder} disabled /></Cell>
-        </Spec>
-
-        <Spec id="select">
-          {STATES.map((st) => (
-            <Cell key={st} label={c.state[st]}>
-              <Select label={s.sort} options={s.sortOptions} data-state={mark(st)} />
-            </Cell>
-          ))}
-          <Cell label={c.state.error}><Select label={s.sort} options={s.sortOptions} error={s.nameError} /></Cell>
-          <Cell label={c.state.disabled}><Select label={s.sort} options={s.sortOptions} disabled /></Cell>
-        </Spec>
-
-        <Spec id="switch">
-          {STATES.map((st) => (
-            <Cell key={st} label={c.state[st]}><Switch checked={false} onChange={() => {}} data-state={mark(st)}>{s.notify}</Switch></Cell>
-          ))}
-          <Cell label={c.state.selected}><Switch checked={on} onChange={setOn}>{s.notify}</Switch></Cell>
-          <Cell label={`${c.state.selected} ${c.state.hover}`}><Switch checked onChange={() => {}} data-state="hover">{s.notify}</Switch></Cell>
-          <Cell label={c.state.disabled}><Switch checked={false} onChange={() => {}} disabled>{s.notify}</Switch></Cell>
-          <Cell label={`${c.state.selected} ${c.state.disabled}`}><Switch checked onChange={() => {}} disabled>{s.notify}</Switch></Cell>
-        </Spec>
-
-        <Spec id="chip">
-          {STATES.map((st) => (
-            <Cell key={st} label={c.state[st]}><Chip data-state={mark(st)}>{s.chips[0]}</Chip></Cell>
-          ))}
-          <Cell label={c.state.selected}>
-            <div className="spec-inline">
-              {s.chips.map((label, i) => (
-                <Chip key={label} selected={i === chip} onClick={() => setChip(i)}>{label}</Chip>
-              ))}
-            </div>
-          </Cell>
-          <Cell label={`${c.state.selected} ${c.state.hover}`}><Chip selected data-state="hover">{s.chips[0]}</Chip></Cell>
-          <Cell label={c.state.disabled}><Chip disabled>{s.chips[0]}</Chip></Cell>
-        </Spec>
-
-        <Spec id="card">
-          <Cell label={c.state.default}><Card title={s.cardTitle}>{s.cardBody}</Card></Cell>
-          {(["hover", "focus", "pressed"] as const).map((st) => (
-            <Cell key={st} label={c.state[st]}><Card title={s.cardTitle} onClick={() => {}} data-state={st}>{s.cardBody}</Card></Cell>
-          ))}
-          <Cell label={c.state.selected}><Card title={s.cardTitle} selected={pick} onClick={() => setPick(!pick)}>{s.cardBody}</Card></Cell>
-          <Cell label={c.state.disabled}><Card title={s.cardTitle} onClick={() => {}} disabled>{s.cardBody}</Card></Cell>
-        </Spec>
-
-        <Spec id="row">
-          <Cell label={c.state.default}>
-            <List label={c.sections.row.name}>
-              {s.rows.map((r, i) => (
-                <ListRow key={r.title} title={r.title} description={r.description} trailing={s.rowTrailing} selected={i === row} onClick={() => setRow(i)} />
-              ))}
-            </List>
-          </Cell>
-          <Cell label={`${c.state.hover} / ${c.state.focus} / ${c.state.pressed} / ${c.state.disabled}`}>
-            <List label={c.sections.row.name}>
-              <ListRow title={s.rows[0].title} description={s.rows[0].description} onClick={() => {}} data-state="hover" />
-              <ListRow title={s.rows[1].title} description={s.rows[1].description} onClick={() => {}} data-state="focus" />
-              <ListRow title={s.rows[2].title} description={s.rows[2].description} onClick={() => {}} data-state="pressed" />
-              <ListRow title={s.rows[0].title} description={s.rows[0].description} onClick={() => {}} disabled />
-            </List>
-          </Cell>
-        </Spec>
-
-        <Spec id="tabs">
-          <Cell label={c.state.default}>
-            <Tabs
-              label={c.sections.tabs.name}
-              value={tab}
-              onChange={setTab}
-              items={[
-                { id: "overview", label: s.tabs.overview },
-                { id: "screens", label: s.tabs.screens },
-                { id: "history", label: s.tabs.history },
-                { id: "locked", label: s.tabs.locked, disabled: true },
-              ]}
-            >
-              {s.tabPanel}
-            </Tabs>
-          </Cell>
-          <Cell label={`${c.state.hover} / ${c.state.focus} / ${c.state.pressed}`}>
-            <Tabs
-              label={c.sections.tabs.name}
-              value="overview"
-              onChange={() => {}}
-              items={[
-                { id: "overview", label: s.tabs.overview },
-                { id: "screens", label: s.tabs.screens, "data-state": "hover" },
-                { id: "history", label: s.tabs.history, "data-state": "pressed" },
-                { id: "focus", label: s.tabs.locked, "data-state": "focus" },
-              ]}
-            />
-          </Cell>
-        </Spec>
-
-        <Spec id="dialog">
-          <Cell label={c.state.default}>
-            <DialogStatic
-              title={s.dialogTitle}
-              actions={<><Button variant="secondary">{s.cancel}</Button><Button variant="danger">{s.remove}</Button></>}
-            >
-              {s.dialogBody}
-            </DialogStatic>
-          </Cell>
-          <Cell label={s.dialogOpen}>
-            <Button variant="secondary" onClick={() => setOpen(true)}>{s.dialogOpen}</Button>
-          </Cell>
-        </Spec>
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          title={s.dialogTitle}
-          actions={<><Button variant="secondary" onClick={() => setOpen(false)}>{s.cancel}</Button><Button variant="danger" onClick={() => setOpen(false)}>{s.remove}</Button></>}
-        >
-          {s.dialogBody}
-        </Dialog>
-
-        <Spec id="toast">
-          <Cell label={c.state.default}><Toast action={{ label: s.retry, onClick: () => {} }} onClose={() => {}} closeLabel={s.close}>{s.toastDone}</Toast></Cell>
-          <Cell label={c.variant.danger}><Toast tone="danger" action={{ label: s.retry, onClick: () => {} }} onClose={() => {}} closeLabel={s.close}>{s.toastFail}</Toast></Cell>
-          <Cell label={s.toastOpen}>
-            <div className="spec-inline">
-              <Button variant="secondary" onClick={() => setToast("default")}>{s.toastOpen}</Button>
-              <Button variant="secondary" onClick={() => setToast("danger")}>{s.toastFail}</Button>
-            </div>
-          </Cell>
-        </Spec>
-        {toast && (
-          <ToastRegion>
-            <Toast tone={toast} onClose={() => setToast(null)} closeLabel={s.close}>{toast === "danger" ? s.toastFail : s.toastDone}</Toast>
-          </ToastRegion>
-        )}
-
-        <Spec id="empty">
-          <Cell label={c.state.default}>
-            <EmptyState title={s.emptyTitle} description={s.emptyBody} action={<Button>{s.emptyAction}</Button>} />
-          </Cell>
-        </Spec>
-
-        <Spec id="table">
-          <Cell label={`${c.state.default} / ${c.state.hover} / ${c.state.selected}`}>
-            <Table
-              caption={s.tableCaption}
-              selectedId={rowId}
-              onRowClick={(r) => setRowId(r.id)}
-              rowAttrs={(r) => ({ "data-state": r.id === "c" ? "hover" : undefined })}
-              columns={[
-                { key: "name", header: cols.name },
-                { key: "status", header: cols.status },
-                { key: "updated", header: cols.updated },
-                { key: "count", header: cols.count, align: "end" },
-              ]}
-              rows={s.tableRows}
-            />
-          </Cell>
-        </Spec>
       </div>
-    </>
+
+      <div className="cp-body" data-theme={dark ? "dark" : undefined}>
+        <nav className="cp-list" aria-label={ui.list}>
+          <ul>
+            <li>
+              <a href={href(null)} onClick={go(null)} aria-current={id === null ? "page" : undefined}>
+                <span className="cp-num" aria-hidden="true">+</span>
+                <span>{ui.all}</span>
+              </a>
+            </li>
+            {IDS.map((k, i) => (
+              <li key={k}>
+                <a href={href(k)} onClick={go(k)} aria-current={id === k ? "page" : undefined}>
+                  <span className="cp-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <span>{c.sections[k].name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="cp-main">{id ? <Detail id={id} go={go} /> : <Overview go={go} />}</div>
+      </div>
+    </div>
   );
 }
