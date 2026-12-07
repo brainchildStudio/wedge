@@ -10,6 +10,7 @@ __NAME__ design workspace. Vite + React + TypeScript, pnpm.
 - `pnpm measure <url|file> [--write]`: measure the 5 dials from a reference site and print a table, `--write` saves them to `tokens/tokens.json` (needs Chrome)
 - `pnpm shots [screen id]`: capture phone 390 and PC 1440 into `shots/` and record horizontal overflow, touch targets under 44px and text contrast under 4.5 in `shots/report.json`. Exit code 1 on any problem
 - `pnpm figma push | pull | read <received.json> [--write]`: scripts and parsing for the Figma variable round trip (`figma/` is generated)
+- `pnpm figma capture <captureId>`: capture the component overview into a Figma file (captureId from generate_figma_design in the Figma MCP)
 
 ## Rules
 

@@ -81,10 +81,10 @@ __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는
 - 되돌리는 규칙: brand 는 첫 번째로 바뀐 것을 채택(원시 `color/accent/500`, 시맨틱 `accent/default` 밝게, 어둡게 순. 시맨틱 색만 고쳐도 brand 로 받음). radius, scale, density, neutral 은 그 다이얼이 만드는 변수들을 후보 값으로 엔진에 돌려 가장 가까운 것. 램프의 다른 단계, `accent/soft` 같은 파생 색만 고친 것은 무시(다이얼로 표현되지 않음)
 - 되돌린 값도 저장은 `tokens/tokens.json` 의 다이얼로만. 색을 코드에 직접 쓰지 않음
 - Figma 에 Pretendard 가 없을 수 있음. 글꼴은 변수로 보내지 않고 코드(`--font-sans`)가 정함
-- 컴포넌트 캡처(명세만, 스크립트 없음): 개발 서버를 띄우고 Figma MCP 의 `generate_figma_design` 으로 `#/components` 주소를 캡처해 파일에 넣음. 컴포넌트 페이지는 상태별 견본이 한 화면에 있어 캡처 한 번으로 모임
+- 컴포넌트 캡처: Figma MCP 의 `generate_figma_design` 을 대상 fileKey 로 불러 captureId 를 받고 `pnpm figma capture <captureId> [--theme light]` 실행(헤드리스 Chrome 이 컴포넌트 전체 보기 12종을 보냄, 창 없음). 같은 도구에 captureId 를 넘겨 completed 확인. 캡처는 변수와 묶이지 않은 그림 틀
 
 ## 8. 실측과 확인
 
-- `pnpm measure` 의 추정 규칙: brand 는 버튼과 링크의 채도 높은 색(면적 가중), neutral 은 낮은 채도 배경의 r-b 가중 평균(+2 이상 warm, -2 이하 cool), radius 는 컨트롤과 카드 반경의 중앙값(0 에서 24, 짝수), scale 은 본문 글자 px 중앙값을 16 으로 나눈 비율(80 에서 130), density 는 버튼과 입력 높이의 중앙값(40 미만 compact, 48 이상 airy)
+- `pnpm measure` 의 추정 규칙: brand 는 버튼과 링크의 채도 높은 색(면적 가중), neutral 은 낮은 채도 배경의 r-b 가중 평균(+2 이상 warm, -2 이하 cool), radius 는 컨트롤과 카드 반경의 중앙값(0 에서 24, 짝수), scale 은 본문 글자 px 중앙값을 16 으로 나눈 비율(80 에서 130), density 는 버튼과 입력 높이의 중앙값(48 이상 airy, 그 아래 regular. compact 는 44px 규칙과 부딪혀 제안하지 않음)
 - 측정값도 저장은 `tokens/tokens.json` 의 다이얼로만
 - `pnpm shots` 는 폰 390, PC 1440 에서 가로 넘침, 44px 미만 터치, 글자 대비 4.5 미만을 검사. 한 건이라도 있으면 실패

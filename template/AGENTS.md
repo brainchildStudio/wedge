@@ -12,6 +12,7 @@ __NAME__ 디자인 작업 웹. Vite + React + TypeScript, 패키지 매니저는
 - `pnpm tone`: 한국어 문구(`src/copy.ts`, `src/screens/*.tsx`)를 말투 규칙으로 검사, 0 이어야 함. dev, build 에서는 경고만
 - `pnpm shots [화면 id]`: 폰 390, PC 1440 으로 캡처해 `shots/` 에 저장하고 가로 넘침, 44px 미만 터치, 글자 대비 4.5 미만을 `shots/report.json` 에 기록. 문제가 있으면 종료 코드 1
 - `pnpm figma push | pull | read <받은.json> [--write]`: Figma 변수 왕복용 스크립트와 해석(`figma/` 는 생성물)
+- `pnpm figma capture <captureId>`: 컴포넌트 전체 보기를 Figma 파일로 캡처(captureId 는 Figma MCP 의 generate_figma_design)
 
 ## 지킬 것
 

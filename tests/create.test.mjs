@@ -380,3 +380,13 @@ test("tone: 버튼과 안내는 글자 수가 아니라 쓰인 자리로 가름"
   assert.ok(!hits.some((l) => /probe\.tsx:8/.test(l))); // <p> 안 짧은 문장(예전에는 버튼으로 봄)
   rmSync(d, { recursive: true });
 });
+
+test("figma capture: captureId 없이 부르면 사용법 안내", () => {
+  const d = tmp();
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  const r = spawnSync("node", ["scripts/figma.mjs", "capture"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /generate_figma_design/);
+  assert.ok(existsSync(join(d, "scripts/figma-capture.mjs")));
+  rmSync(d, { recursive: true });
+});

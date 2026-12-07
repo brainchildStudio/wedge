@@ -2,6 +2,7 @@
 //   pnpm figma push            figma/push.js, figma/spec.json 생성(tokens/tokens.json 의 다이얼로)
 //   pnpm figma pull            figma/pull.js 생성
 //   pnpm figma read <파일>      받은 json 을 읽어 바뀐 다이얼 표시. --write 면 tokens/tokens.json 갱신
+//   pnpm figma capture <id>    컴포넌트 전체 보기를 Figma 로 캡처(figma-capture.mjs, captureId 는 generate_figma_design 에서)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,12 @@ const fail = (ko, e) => {
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
+if (cmd === "capture") {
+  // 브라우저가 필요한 일은 따로 둔 스크립트로 넘김(playwright-core 는 이때만 불러옴)
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, [join(root, "scripts/figma-capture.mjs"), ...rest], { cwd: root, stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
 const tokens = JSON.parse(readFileSync(tokensPath, "utf8"));
 const out = (f, text) => {
   mkdirSync(join(root, "figma"), { recursive: true });
@@ -52,5 +59,5 @@ if (cmd === "push") {
     say("figma: tokens/tokens.json 갱신. pnpm tokens 로 CSS 다시 생성", "figma: tokens/tokens.json updated. Run pnpm tokens to rebuild the CSS");
   } else if (changes.length) say("(저장하려면 --write)", "(add --write to save)");
 } else {
-  fail("사용: pnpm figma push | pull | read <받은.json> [--write]", "usage: pnpm figma push | pull | read <received.json> [--write]");
+  fail("사용: pnpm figma push | pull | read <받은.json> [--write] | capture <captureId>", "usage: pnpm figma push | pull | read <received.json> [--write] | capture <captureId>");
 }
