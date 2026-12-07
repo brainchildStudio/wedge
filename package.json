@@ -1,0 +1,11 @@
+{
+  "name": "create-wedge",
+  "version": "0.1.0",
+  "description": "팀이 AI 와 함께 쓰는 디자인 작업 웹을 세우는 생성기",
+  "type": "module",
+  "bin": { "create-wedge": "bin/create.mjs" },
+  "files": ["bin", "template"],
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "engines": { "node": ">=20" },
+  "private": true
+}

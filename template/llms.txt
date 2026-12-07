@@ -1,0 +1,26 @@
+# __NAME__
+
+> 팀이 AI 와 함께 쓰는 디자인 작업 웹. 화면을 만들거나 고칠 때는 아래 규칙 안에서만 작업.
+
+## 먼저 읽을 것
+
+- [DESIGN.md](DESIGN.md): 토큰 사용 규칙과 문구 규칙
+- [tokens/tokens.json](tokens/tokens.json): 토큰 다이얼(브랜드 색, 중성색, 반경, 글자 크기 배율, 밀도)
+- [src/tokens.css](src/tokens.css): 생성된 토큰 CSS. 이름 확인용이고 직접 고치지 않음
+- [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나
+
+## 규칙
+
+- color/token-only: 색은 CSS 변수 토큰으로만 사용
+- space/scale: 간격은 `--space-*` 단계만 사용
+- type/scale: 글자 크기는 `--text-*` 단계만 사용
+- touch/min-44: 누르는 것은 높이 44px 이상
+- copy/button-noun: 버튼 문구는 명사형
+- copy/no-emdash: 긴 줄표 금지
+- font/no-serif: 세리프 글꼴 금지
+
+## 작업 순서
+
+1. DESIGN.md 와 이 파일을 읽음
+2. `src/screens/` 의 해당 화면 파일을 수정(새 화면이면 `example.tsx` 복사)
+3. `pnpm build` 로 통과 확인
