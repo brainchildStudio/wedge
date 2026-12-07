@@ -58,7 +58,9 @@ __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는
 ## 5. 화면 파일
 
 - 화면 하나는 `src/screens/` 의 파일 하나
-- 파일마다 `meta` 를 내보냄: `id`, `name`, `next`(이어지는 화면 id 목록)
+- 파일마다 `meta` 를 내보냄: `id`, `name`, `next`(이어지는 화면. `"id"` 또는 `{ to: "id", when: "조건 문구" }`, 흐름도가 읽음)
+- 리뷰 댓글은 `reviews/<화면 id>/<시각>.json` 파일 하나씩(`pnpm dev` 에서는 리뷰 화면이 바로 씀)
+- `src/changes.result.json` 은 `scripts/changes.mjs` 가 git log 에서 만드는 생성물(변경 기록 화면이 읽음, 직접 고치지 않음)
 - 새 화면은 `src/screens/example.tsx` 를 복사해서 시작
 
 ## 6. 문구

@@ -80,7 +80,7 @@ export default function Home() {
               <div className="panel role">
                 <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("screens")}</span><h3 className="ui-card-title">{h.roles.pm.role}</h3></div>
                 <p className="role-desc">{h.roles.pm.desc}</p>
-                <div className="role-actions"><Button variant="secondary" onClick={() => go("screens")}>{t.nav.screens}</Button></div>
+                <div className="role-actions"><Button variant="secondary" onClick={() => go("screens")}>{t.nav.screens}</Button><Button variant="secondary" onClick={() => go("flows")}>{t.nav.flows}</Button><Button variant="secondary" onClick={() => go("review")}>{t.nav.review}</Button></div>
               </div>
             </li>
             <li>

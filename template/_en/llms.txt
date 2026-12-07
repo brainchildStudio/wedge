@@ -7,7 +7,9 @@
 - [DESIGN.md](DESIGN.md): token rules, depth and light, type, copy rules
 - [tokens/tokens.json](tokens/tokens.json): token dials (brand color, neutral temperature, radius, type scale, density)
 - [src/tokens.css](src/tokens.css): generated token CSS. For checking names, do not edit
-- [src/screens/](src/screens/): screen files, one screen per file
+- [src/screens/](src/screens/): screen files, one screen per file. `meta.next` is `"id"` or `{ to: "id", when: "condition text" }`
+- [reviews/](reviews/): review comments, one file each at `reviews/<screen id>/<timestamp>.json`
+- `src/changes.result.json`: change log generated from git log, never edit it
 
 ## Rules
 

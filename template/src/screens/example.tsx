@@ -6,7 +6,7 @@ import "./sample.css";
 export const meta = {
   id: "example",
   name: "__NAME__ Example",
-  next: ["list"] as string[], // 이어지는 화면의 id
+  next: ["list"], // 이어지는 화면: "id" 또는 { to: "id", when: "조건 문구" }
 };
 
 export default function Example() {

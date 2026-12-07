@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
-    "dev": "node scripts/build-tokens.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && vite",
-    "build": "node scripts/build-tokens.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && tsc --noEmit && vite build",
+    "changes": "node scripts/changes.mjs",
+    "dev": "node scripts/build-tokens.mjs && node scripts/changes.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && vite",
+    "build": "node scripts/build-tokens.mjs && node scripts/changes.mjs && node scripts/ds-lint.mjs --out src/lint.result.json --soft && tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "node scripts/ds-lint.mjs --out src/lint.result.json"
   },

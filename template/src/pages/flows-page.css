@@ -1,0 +1,72 @@
+/* 흐름도: 제목 줄 -> (깨진 링크 경고) -> 점 격자 무대 위 노드와 선. 폰 폭에서는 세로 목록. 값은 토큰만 */
+.fl { min-height: 0; }
+.fl-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-1) solid var(--border-default); }
+.fl-title { margin: 0; font-size: var(--text-xl); }
+.fl-lead { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+.fl-count { padding: var(--space-1) var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); background: var(--surface-raised); color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; }
+
+.fl-warn { flex: none; display: grid; gap: var(--space-1); margin: var(--space-3) var(--space-4) 0; padding: var(--space-3); border: var(--stroke-1) solid var(--danger-default); border-radius: var(--radius-3); background: color-mix(in srgb, var(--danger-default), transparent 90%); font-size: var(--text-sm); }
+.fl-warn-title { color: var(--danger-text); }
+.fl-warn-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); overflow-wrap: anywhere; }
+.fl-warn code, .fl-row code, .fl-node-id { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+.fl-warn-list code:last-child { color: var(--danger-text); }
+
+/* 무대 */
+.fl-stage { display: none; position: relative; flex: 1; min-height: 0; }
+.fl-canvas { height: 100%; min-height: 24rem; padding: var(--space-4); overflow: auto; border-radius: 0 0 var(--panel-radius) var(--panel-radius); background-color: var(--surface-sunken); background-image: radial-gradient(var(--border-default) var(--stroke-1), transparent var(--stroke-1)); background-size: var(--space-4) var(--space-4); }
+.fl-canvas:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: calc(var(--stroke-2) * -1); }
+.fl-size { margin-inline: auto; padding-bottom: calc(var(--control-h) + var(--space-6)); box-sizing: content-box; }
+.fl-world { position: relative; transform-origin: top left; }
+.fl-svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.fl-dock { position: absolute; left: 0; right: 0; bottom: var(--space-4); display: flex; justify-content: center; pointer-events: none; }
+.fl-dock .pill { pointer-events: auto; }
+
+/* 선과 화살촉 */
+.fl-line { fill: none; stroke: var(--border-strong); stroke-width: var(--stroke-2); stroke-linecap: round; transition: stroke var(--motion-fast), opacity var(--motion-fast); }
+.fl-line[data-back] { stroke-dasharray: 6 5; }
+.fl-line[data-hot] { stroke: var(--accent-default); }
+.fl-line[data-dim] { opacity: 0.25; }
+.fl-tip { fill: var(--border-strong); }
+.fl-tip-hot { fill: var(--accent-default); }
+
+/* 조건 알약 라벨 */
+.fl-label { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: var(--space-1); max-width: 11rem; padding: var(--space-1) var(--space-2); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); background: var(--surface-raised); box-shadow: var(--shadow-1); color: var(--text-default); font-size: var(--text-xs); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transition: border-color var(--motion-fast), opacity var(--motion-fast); }
+.fl-label[data-hot] { border-color: var(--accent-default); }
+.fl-label[data-dim] { opacity: 0.35; }
+.fl-back { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); border: var(--stroke-2) solid var(--text-muted); }
+
+/* 노드 */
+.fl-node { position: absolute; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-raised); box-shadow: inset 0 var(--stroke-1) 0 var(--edge-hi), var(--shadow-1); color: var(--text-default); text-decoration: none; transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
+.fl-node:hover, .fl-node:focus-visible { border-color: var(--text-default); }
+.fl-node:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+.fl-node[data-start] { border-color: var(--accent-default); }
+.fl-node[data-lone] { border-style: dashed; }
+.fl-thumb { flex: none; display: block; width: 68%; align-self: center; aspect-ratio: 390 / 844; }
+.fl-thumb .sp-box { height: 100%; }
+.fl-thumb .sp-device { box-shadow: none; }
+.fl-node-name { font-size: var(--text-sm); font-weight: 700; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fl-node-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-badge { position: absolute; top: calc(var(--space-3) * -1); left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--accent-default); color: var(--accent-on); font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; }
+.fl-badge-lone { background: var(--surface-raised); color: var(--text-muted); border: var(--stroke-1) solid var(--border-default); }
+
+/* 폰 폭 목록 */
+.fl-rows { margin: 0; padding: var(--space-4); list-style: none; display: grid; gap: var(--space-3); }
+.fl-row { display: grid; gap: var(--space-2); padding: var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-raised); }
+.fl-row-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--text-default); text-decoration: none; }
+.fl-row-next { margin: 0; padding: 0 0 0 var(--space-2); list-style: none; display: grid; gap: var(--space-2); }
+.fl-row-next li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fl-row-next a { color: var(--accent-text); }
+.fl-when { padding: 0 var(--space-2); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--text-xs); }
+.fl-row-bad code { color: var(--danger-text); }
+
+@media (min-width: 40rem) {
+  .fl-rows { display: none; }
+  .fl-stage { display: block; }
+}
+@media (min-width: 64rem) {
+  .fl { height: 100%; }
+  .fl-canvas { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-line, .fl-label, .fl-node { transition: none; }
+}

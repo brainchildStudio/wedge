@@ -6,7 +6,7 @@ import "./sample.css";
 export const meta = {
   id: "settings",
   name: t.screens.samples.settings.name,
-  next: [] as string[],
+  next: [{ to: "list", when: t.screens.samples.settings.toList }],
 };
 
 export default function Settings() {

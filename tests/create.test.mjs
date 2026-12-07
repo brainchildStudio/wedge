@@ -94,3 +94,66 @@ test("ds-lint 는 토큰 밖 값을 잡음", () => {
   assert.match(r.stdout, /px/);
   rmSync(d, { recursive: true });
 });
+
+test("M3 기반: 새 파일, --repo 치환, 기본 repo 비어 있음", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko", repo: "acme/design" });
+  for (const f of ["src/pages/Flows.tsx", "src/pages/Changes.tsx", "src/pages/Review.tsx", "src/reviews.ts", "src/changes.ts", "scripts/changes.mjs", "scripts/reviews-plugin.mjs", "reviews/.gitkeep"])
+    assert.ok(existsSync(join(d, f)), f);
+  const cfg = JSON.parse(read(d, "studio.config.json"));
+  assert.equal(cfg.repo, "acme/design");
+  assert.equal(cfg.branch, "main");
+  assert.match(read(d, ".gitignore"), /changes\.result\.json/);
+  const d2 = join(tmp(), "out");
+  scaffold({ target: d2, name: "Acme", color: "#12a871", lang: "ko" });
+  assert.equal(JSON.parse(read(d2, "studio.config.json")).repo, "");
+  assert.throws(() => scaffold({ target: join(tmp(), "o"), name: "A", color: "#000000", lang: "ko", repo: "../x" }), /owner\/name/);
+  const r = spawnSync("node", [CLI, join(tmp(), "cli"), "--yes", "--repo", "a/b"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  rmSync(d, { recursive: true });
+  rmSync(d2, { recursive: true });
+});
+
+test("changes.mjs: git 아님은 빈 목록, 커밋 둘에서 토큰 다이얼 차이", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#112233", lang: "ko" });
+  const out = join(d, "src/changes.result.json");
+  execFileSync("node", ["scripts/changes.mjs"], { cwd: d });
+  assert.deepEqual(JSON.parse(readFileSync(out, "utf8")), { git: false, commits: [] });
+
+  const git = (...a) => execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...a], { cwd: d, stdio: "pipe" });
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-q", "-m", "first");
+  const tk = JSON.parse(read(d, "tokens/tokens.json"));
+  tk.dials.brand = "#ff0000";
+  writeFileSync(join(d, "tokens/tokens.json"), JSON.stringify(tk, null, 2));
+  writeFileSync(join(d, "src/screens/list.tsx"), read(d, "src/screens/list.tsx") + "\n// edit\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "second");
+  execFileSync("node", ["scripts/changes.mjs"], { cwd: d });
+  const res = JSON.parse(readFileSync(out, "utf8"));
+  assert.equal(res.git, true);
+  assert.equal(res.commits.length, 2);
+  const [latest, first] = res.commits;
+  assert.equal(latest.subject, "second");
+  assert.deepEqual(latest.tokens, [{ dial: "brand", from: "#112233", to: "#ff0000" }]);
+  assert.deepEqual(latest.screens, ["list"]);
+  assert.deepEqual(first.tokens, []); // 첫 커밋은 앞 판이 없어 차이를 보이지 않음
+  rmSync(d, { recursive: true });
+});
+
+test("reviews-plugin: id 검사와 댓글 만들기", async () => {
+  const { validId, validStamp, buildReview, stampOf } = await import("../template/scripts/reviews-plugin.mjs");
+  for (const ok of ["list", "a-1", "settings"]) assert.ok(validId(ok), ok);
+  for (const bad of ["", "../x", "a/b", "A", "a.b", "a b", "a\\b", "..", 1, null]) assert.ok(!validId(bad), String(bad));
+  assert.ok(validStamp("2026-12-07T01-02-03-004Z") && !validStamp("../a") && !validStamp("a.json"));
+  const base = { screen: "list", frame: "pc", x: 0.25, y: 2, text: " 버튼 ", author: "kim" };
+  const r = buildReview(base, new Date("2026-12-07T01:02:03.004Z"));
+  assert.deepEqual(r, { screen: "list", frame: "pc", x: 0.25, y: 1, text: "버튼", author: "kim", at: "2026-12-07T01:02:03.004Z", resolved: false });
+  assert.equal(stampOf(r.at), "2026-12-07T01-02-03-004Z");
+  assert.equal(buildReview({ ...base, screen: "../x" }), null);
+  assert.equal(buildReview({ ...base, frame: "tv" }), null);
+  assert.equal(buildReview({ ...base, text: "  " }), null);
+  assert.equal(buildReview({ ...base, x: "1" }), null);
+});

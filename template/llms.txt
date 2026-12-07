@@ -7,7 +7,9 @@
 - [DESIGN.md](DESIGN.md): 토큰 사용 규칙, 깊이와 빛, 글꼴, 문구 규칙
 - [tokens/tokens.json](tokens/tokens.json): 토큰 다이얼(브랜드 색, 중성색, 반경, 글자 크기 배율, 밀도)
 - [src/tokens.css](src/tokens.css): 생성된 토큰 CSS. 이름 확인용이고 직접 고치지 않음
-- [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나
+- [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나. `meta.next` 는 `"id"` 또는 `{ to: "id", when: "조건 문구" }`
+- [reviews/](reviews/): 리뷰 댓글. `reviews/<화면 id>/<시각>.json` 파일 하나씩
+- `src/changes.result.json`: git log 에서 만든 변경 기록 생성물, 직접 고치지 않음
 
 ## 규칙
 

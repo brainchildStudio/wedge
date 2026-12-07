@@ -1,7 +1,10 @@
 import type { ComponentType } from "react";
 
-export type ScreenMeta = { id: string; name: string; next: string[] };
+// next: 이어지는 화면. "id" 또는 { to: "id", when: "조건 문구" }
+export type NextLink = string | { to: string; when?: string };
+export type ScreenMeta = { id: string; name: string; next: NextLink[] };
 export type ScreenEntry = { file: string; meta: ScreenMeta; Component: ComponentType; uses: string[]; tokens: string[] };
+export type Edge = { from: string; to: string; when?: string };
 
 const mods = import.meta.glob<{ meta: ScreenMeta; default: ComponentType }>("./screens/*.tsx", { eager: true });
 const sources = import.meta.glob<string>("./screens/*.tsx", { eager: true, query: "?raw", import: "default" });
@@ -27,3 +30,12 @@ export const screens: ScreenEntry[] = Object.entries(mods).map(([path, m]) => ({
   uses: usedComponents(sources[path] ?? ""),
   tokens: usedTokens(sources[path] ?? ""),
 }));
+
+const ids = new Set(screens.map((s) => s.meta.id));
+
+// 흐름 갈래. next 를 { from, to, when? } 로 풀어 놓음(없는 id 를 가리키는 것은 brokenLinks 로)
+const all: Edge[] = screens.flatMap((s) =>
+  s.meta.next.map((n) => (typeof n === "string" ? { from: s.meta.id, to: n } : { from: s.meta.id, to: n.to, ...(n.when ? { when: n.when } : {}) })),
+);
+export const edges: Edge[] = all.filter((e) => ids.has(e.to));
+export const brokenLinks: Edge[] = all.filter((e) => !ids.has(e.to));

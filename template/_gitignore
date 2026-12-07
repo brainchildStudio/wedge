@@ -5,3 +5,4 @@ dist
 src/tokens.css
 src/tokens.index.json
 src/lint.result.json
+src/changes.result.json
