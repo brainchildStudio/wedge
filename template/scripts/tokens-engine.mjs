@@ -3,6 +3,10 @@
 
 const WHITE = [255, 255, 255];
 const NEUTRAL_ANCHOR = { cool: "#0f172a", neutral: "#111111", warm: "#1c1917" };
+// 어두운 바탕(따뜻한 무채색이 기본), 밝은 바탕(따뜻한 흰색). 면은 이 바탕에서 흰색/검정을 섞어 만든다
+const DARK_BASE = { cool: [14, 15, 18], neutral: [15, 15, 15], warm: [17, 16, 14] };
+const LIGHT_BASE = { cool: [246, 247, 249], neutral: [247, 247, 247], warm: [250, 249, 246] };
+const BLACK = [0, 0, 0];
 const NEUTRAL_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
 const NEUTRAL_T = [0.03, 0.06, 0.12, 0.2, 0.32, 0.46, 0.62, 0.76, 0.88, 0.96];
 const ACCENT_STEPS = [
@@ -11,7 +15,7 @@ const ACCENT_STEPS = [
 ];
 const DANGER = [217, 45, 32];
 const DENSITY_H = { compact: 36, regular: 44, airy: 52 };
-const TEXT_SIZES = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, "2xl": 28, "3xl": 36 };
+const TEXT_SIZES = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, "2xl": 28, "3xl": 36, "4xl": 48 };
 const SPACES = [4, 8, 12, 16, 24, 32, 48, 64];
 
 export const AA = 4.5;
@@ -47,45 +51,66 @@ function ensure(fg, bg, toward, min = AA) {
   return out;
 }
 
-export function buildTokens(dials) {
+// 여러 바탕 위에서 모두 min 이상이 될 때까지 민다
+function ensureAll(fg, bgs, toward, min = AA) {
+  let out = fg;
+  for (let i = 0; i < 40 && bgs.some((b) => contrast(out, b) < min); i++) out = mix(out, toward, 0.06);
+  return out;
+}
+
+// scope 가 있으면 :root 대신 그 선택자 안에서만 값을 바꾼다(다이얼 미리보기용).
+// 이때는 밝게/어둡게를 해당 요소의 data-theme 로 고른다.
+export function buildTokens(dials, scope) {
   const brand = parseHex(dials.brand);
   const anchor = parseHex(NEUTRAL_ANCHOR[dials.neutral] ?? NEUTRAL_ANCHOR.cool);
   const ink = anchor;
   const neutral = Object.fromEntries(NEUTRAL_STEPS.map((s, i) => [s, mix(WHITE, anchor, NEUTRAL_T[i])]));
   const accentRamp = Object.fromEntries(ACCENT_STEPS.map(([s, t]) => [s, tint(brand, t)]));
 
+  const lBase = LIGHT_BASE[dials.neutral] ?? LIGHT_BASE.cool;
   const light = {
-    "surface-canvas": neutral[50],
+    "surface-canvas": lBase,
     "surface-raised": WHITE,
-    "surface-sunken": neutral[100],
-    "border-default": neutral[200],
+    "surface-sunken": mix(lBase, anchor, 0.045),
+    "border-default": mix(WHITE, anchor, 0.12),
     "text-default": neutral[900],
   };
-  light["text-muted"] = ensure(neutral[600], light["surface-canvas"], ink);
+  const lSurfaces = [light["surface-canvas"], light["surface-raised"], light["surface-sunken"]];
+  light["text-muted"] = ensureAll(neutral[600], lSurfaces, ink);
   light["accent-default"] = ensure(brand, WHITE, ink);
   light["accent-soft"] = accentRamp[50];
-  light["accent-text"] = ensure(brand, light["surface-raised"], ink);
-  light["border-strong"] = ensure(neutral[500], WHITE, ink, 3);
+  light["accent-text"] = ensureAll(brand, [...lSurfaces, light["accent-soft"]], ink);
+  light["border-strong"] = ensureAll(neutral[500], lSurfaces, ink, 3);
   light["danger-default"] = ensure(DANGER, WHITE, ink);
   light["danger-soft"] = tint(DANGER, 0.9);
-  light["danger-text"] = ensure(DANGER, light["surface-raised"], ink);
+  light["danger-text"] = ensureAll(DANGER, [...lSurfaces, light["danger-soft"]], ink);
 
-  const dCanvas = anchor;
+  // 어둡게: 바탕 < 카드(면 밝기 차) < 위쪽 밝은 선. 입력 우물은 바탕보다 한 단 꺼진 면
+  const dCanvas = DARK_BASE[dials.neutral] ?? DARK_BASE.cool;
   const dark = {
     "surface-canvas": dCanvas,
-    "surface-raised": mix(dCanvas, WHITE, 0.06),
-    "surface-sunken": mix(dCanvas, WHITE, 0.03),
-    "border-default": mix(dCanvas, WHITE, 0.16),
-    "text-default": mix(dCanvas, WHITE, 0.95),
-    "text-muted": ensure(mix(dCanvas, WHITE, 0.62), dCanvas, WHITE),
+    "surface-raised": mix(dCanvas, WHITE, 0.05),
+    "surface-sunken": mix(dCanvas, BLACK, 0.4),
+    "border-default": mix(dCanvas, WHITE, 0.12),
+    "text-default": mix(dCanvas, WHITE, 0.94),
   };
+  const dSurfaces = [dark["surface-canvas"], dark["surface-raised"], dark["surface-sunken"]];
+  dark["text-muted"] = ensureAll(mix(dCanvas, WHITE, 0.62), [dark["surface-raised"], dark["surface-canvas"]], WHITE);
   dark["accent-default"] = ensure(brand, dark["surface-raised"], WHITE);
-  dark["accent-soft"] = mix(dCanvas, brand, 0.2);
-  dark["accent-text"] = ensure(brand, dark["surface-raised"], WHITE);
-  dark["border-strong"] = ensure(mix(dCanvas, WHITE, 0.4), dark["surface-raised"], WHITE, 3);
+  dark["accent-soft"] = mix(dCanvas, brand, 0.16);
+  dark["accent-text"] = ensureAll(brand, [...dSurfaces, dark["accent-soft"]], WHITE);
+  dark["border-strong"] = ensureAll(mix(dCanvas, WHITE, 0.4), dSurfaces, WHITE, 3);
   dark["danger-default"] = ensure(DANGER, dark["surface-raised"], WHITE);
   dark["danger-soft"] = mix(dCanvas, DANGER, 0.2);
-  dark["danger-text"] = ensure(DANGER, dark["surface-raised"], WHITE);
+  dark["danger-text"] = ensureAll(DANGER, [...dSurfaces, dark["danger-soft"]], WHITE);
+
+  // 깊이: 그림자 대신 위쪽 밝은 선. 빛(stage-light)은 어둡게의 강조 버튼과 홈 입력 뒤 한 곳에만 씀
+  light["edge-hi"] = "transparent";
+  light["shadow-well"] = "rgb(" + anchor.join(" ") + " / 0.06)";
+  dark["shadow-well"] = "rgb(0 0 0 / 0.5)";
+  dark["edge-hi"] = "rgb(255 255 255 / 0.07)";
+  light["stage-light"] = "transparent";
+  dark["stage-light"] = `rgb(${brand.join(" ")} / 0.4)`;
 
   for (const mode of [light, dark]) {
     mode["accent-on"] = contrast(WHITE, mode["accent-default"]) >= contrast(ink, mode["accent-default"]) ? WHITE : ink;
@@ -102,9 +127,9 @@ export function buildTokens(dials) {
     "radius-full": "999px",
     "stroke-1": "1px",
     "stroke-2": "2px",
-    "overlay": `rgb(${anchor.join(" ")} / 0.5)`,
-    "shadow-1": `0 1px 2px rgb(${anchor.join(" ")} / 0.12)`,
-    "shadow-2": `0 8px 24px rgb(${anchor.join(" ")} / 0.24)`,
+    "overlay": `rgb(${anchor.join(" ")} / 0.6)`,
+    "shadow-1": `0 1px 2px rgb(${anchor.join(" ")} / 0.16)`,
+    "shadow-2": `0 12px 32px -8px rgb(${anchor.join(" ")} / 0.4)`,
     "motion-fast": "120ms",
     "control-h": `${DENSITY_H[dials.density] ?? 44}px`,
     "font-sans": "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
@@ -113,7 +138,7 @@ export function buildTokens(dials) {
     ...Object.fromEntries(SPACES.map((v, i) => [`space-${i + 1}`, `${v}px`])),
   };
 
-  const hexed = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toHex(v)]));
+  const hexed = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? v : toHex(v)]));
   const ramps = {
     ...Object.fromEntries(NEUTRAL_STEPS.map((s) => [`neutral-${s}`, toHex(neutral[s])])),
     ...Object.fromEntries(ACCENT_STEPS.map(([s]) => [`accent-${s}`, toHex(accentRamp[s])])),
@@ -121,10 +146,11 @@ export function buildTokens(dials) {
   const tokens = { shared: { ...shared, ...ramps }, light: hexed(light), dark: hexed(dark) };
 
   const block = (sel, o) => `${sel} {\n${Object.entries(o).map(([k, v]) => `  --${k}: ${v};`).join("\n")}\n}\n`;
-  const css =
-    "/* 자동 생성. scripts/build-tokens.mjs 가 tokens/tokens.json 에서 만듦. 직접 고치지 않음 */\n" +
-    block(":root", { ...tokens.shared, ...tokens.light }) +
-    block('[data-theme="dark"]', tokens.dark);
+  const css = scope
+    ? block(`${scope}[data-theme="light"]`, { ...tokens.shared, ...tokens.light }) + block(`${scope}[data-theme="dark"]`, { ...tokens.shared, ...tokens.dark })
+    : "/* 자동 생성. scripts/build-tokens.mjs 가 tokens/tokens.json 에서 만듦. 직접 고치지 않음 */\n" +
+      block(":root", { ...tokens.shared, ...tokens.light }) +
+      block('[data-theme="dark"]', tokens.dark);
 
   const index = [
     ...Object.entries(tokens.light).map(([name, light]) => ({ name, group: "color", light, dark: tokens.dark[name] })),

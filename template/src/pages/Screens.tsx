@@ -6,17 +6,17 @@ import { FRAME_SIZE, ScaledFrame, type FrameKind } from "./screens/ScaledFrame";
 import { copyText } from "./screens/copyText";
 import "./screens-page.css";
 
-// 셸 라우팅은 해시 첫 마디만 읽으므로, 고른 화면과 틀은 주소의 ?screen= ?frame= 에 보관
-const readQuery = () => {
-  const q = new URLSearchParams(location.search);
-  const id = q.get("screen");
-  return { id: screens.some((s) => s.meta.id === id) ? (id as string) : (screens[0]?.meta.id ?? ""), frame: (q.get("frame") === "pc" ? "pc" : "phone") as FrameKind };
+// 고른 화면과 틀은 #/screens/<화면 id>/<pc> 로 보관(틀이 폰이면 뒤 조각 없음)
+const readHash = () => {
+  const [, , seg, f] = location.hash.split("?")[0].split("/");
+  return { id: screens.some((s) => s.meta.id === seg) ? seg : (screens[0]?.meta.id ?? ""), frame: (f === "pc" ? "pc" : "phone") as FrameKind };
 };
+const hashOf = (id: string, frame: FrameKind) => `#/screens/${id}${frame === "pc" ? "/pc" : ""}`;
 
 const TOKEN_LIMIT = 8;
 
 export default function Screens() {
-  const [{ id, frame }, setSel] = useState(readQuery);
+  const [{ id, frame }, setSel] = useState(readHash);
   const [ask, setAsk] = useState("");
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
   const [scale, setScale] = useState(0);
@@ -24,15 +24,16 @@ export default function Screens() {
   const h = t.screens;
 
   useEffect(() => {
-    if (!id) return;
-    const q = new URLSearchParams(location.search);
-    q.set("screen", id);
-    q.set("frame", frame);
-    history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
-  }, [id, frame]);
+    const on = () => setSel(readHash());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
+  const select = (next: string, f: FrameKind) => {
+    location.hash = hashOf(next, f);
+  };
   const pick = (next: string) => {
-    setSel({ id: next, frame });
+    select(next, frame);
     setAllTokens(false);
     setState("idle");
   };
@@ -67,7 +68,7 @@ export default function Screens() {
         </div>
         <div className="sp-frames" role="group" aria-label={h.frameLabel}>
           {(["phone", "pc"] as const).map((f) => (
-            <Chip key={f} selected={f === frame} onClick={() => setSel({ id, frame: f })}>{h[f]}</Chip>
+            <Chip key={f} selected={f === frame} onClick={() => select(id, f)}>{h[f]}</Chip>
           ))}
         </div>
       </header>

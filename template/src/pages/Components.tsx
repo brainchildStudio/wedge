@@ -1,7 +1,8 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { buildTokens, type Dials } from "../../scripts/tokens-engine.mjs";
 import { t } from "../copy";
 import { dials as initial } from "../dials";
+import { useTheme } from "../useTheme";
 import { Button, Select, Switch } from "../components";
 import { DEMOS, MINIS } from "./components/demos";
 import { GROUPS, IDS, USAGE, groupOf, tokensOf, type CompId } from "./components/meta";
@@ -10,22 +11,13 @@ import "./components-page.css";
 const c = t.components;
 const ui = c.ui;
 
-// 고른 컴포넌트는 #/components/<id> 꼴이면 그것을, 아니면 ?component=<id> 를 읽음.
-// 셸이 #/components/<id> 를 아직 못 알아봐서 지금은 ?component= 로 남김(App.tsx 의 current() 를 고치면 해시로 옮길 수 있음)
+// 고른 컴포넌트는 #/components/<id>. 주소가 곧 상태라서 링크와 뒤로 가기가 그대로 동작
 const read = (): CompId | null => {
-  const tail = location.hash.split("/")[2];
-  const q = new URLSearchParams(location.search).get("component");
-  const id = (tail ?? q) as CompId | null;
-  return id && (IDS as readonly string[]).includes(id) ? id : null;
+  const tail = location.hash.split("/")[2]?.split("?")[0];
+  return tail && (IDS as readonly string[]).includes(tail) ? (tail as CompId) : null;
 };
 
-const href = (id: CompId | null) => {
-  const q = new URLSearchParams(location.search);
-  if (id) q.set("component", id);
-  else q.delete("component");
-  const s = q.toString();
-  return `${location.pathname}${s ? `?${s}` : ""}#/components`;
-};
+const href = (id: CompId | null) => `#/components${id ? `/${id}` : ""}`;
 
 const range = (label: string, value: number, min: number, max: number, step: number, on: (v: number) => void) => (
   <label className="ui-field">
@@ -61,7 +53,7 @@ function CopyCode({ code }: { code: string }) {
   );
 }
 
-function Detail({ id, go }: { id: CompId; go: (id: CompId | null) => (e: MouseEvent) => void }) {
+function Detail({ id }: { id: CompId }) {
   const Demo = DEMOS[id];
   const d = c.detail[id];
   const tokens = tokensOf(id);
@@ -71,7 +63,7 @@ function Detail({ id, go }: { id: CompId; go: (id: CompId | null) => (e: MouseEv
   return (
     <article className="cp-detail" aria-labelledby="cp-title">
       <header className="cp-head">
-        <p className="cp-crumb"><a href={href(null)} onClick={go(null)}>{ui.crumb}</a><span aria-hidden="true"> / </span><span>{String(at + 1).padStart(2, "0")}</span></p>
+        <p className="cp-crumb"><a href={href(null)}>{ui.crumb}</a><span aria-hidden="true"> / </span><span>{String(at + 1).padStart(2, "0")}</span></p>
         <h2 id="cp-title" className="cp-title">{c.sections[id].name}</h2>
         <p className="cp-desc">{d.desc}</p>
       </header>
@@ -112,14 +104,14 @@ function Detail({ id, go }: { id: CompId; go: (id: CompId | null) => (e: MouseEv
       </div>
 
       <nav className="cp-pager" aria-label={c.title}>
-        {prev ? <a href={href(prev)} onClick={go(prev)} rel="prev"><small>{ui.prev}</small><span>{c.sections[prev].name}</span></a> : <span />}
-        {next ? <a href={href(next)} onClick={go(next)} rel="next" data-end><small>{ui.next}</small><span>{c.sections[next].name}</span></a> : <span />}
+        {prev ? <a href={href(prev)} rel="prev"><small>{ui.prev}</small><span>{c.sections[prev].name}</span></a> : <span />}
+        {next ? <a href={href(next)} rel="next" data-end><small>{ui.next}</small><span>{c.sections[next].name}</span></a> : <span />}
       </nav>
     </article>
   );
 }
 
-function Overview({ go }: { go: (id: CompId | null) => (e: MouseEvent) => void }) {
+function Overview() {
   return (
     <section aria-labelledby="cp-all">
       <header className="cp-head">
@@ -131,7 +123,7 @@ function Overview({ go }: { go: (id: CompId | null) => (e: MouseEvent) => void }
           const Mini = MINIS[id];
           return (
             <li key={id}>
-              <a className="cp-tile" href={href(id)} onClick={go(id)}>
+              <a className="cp-tile" href={href(id)}>
                 <span className="cp-mini" aria-hidden="true"><span inert><Mini /></span></span>
                 <span className="cp-tile-meta">
                   <span className="cp-num">{String(i + 1).padStart(2, "0")}</span>
@@ -149,35 +141,28 @@ function Overview({ go }: { go: (id: CompId | null) => (e: MouseEvent) => void }
 
 export default function Components() {
   const [d, setD] = useState<Dials>(initial);
-  const [dark, setDark] = useState(false);
+  const appTheme = useTheme();
+  const [mode, setMode] = useState<"light" | "dark" | null>(null);
+  const dark = (mode ?? appTheme) === "dark";
   const [dials, setDials] = useState(false);
   const [id, setId] = useState<CompId | null>(read);
 
-  // 다이얼 미리보기: 토큰 CSS 를 하나 더 얹고, 페이지를 떠나면 걷어냄
+  // 다이얼 미리보기: .cp-body 안에서만 값을 바꾸는 토큰 CSS 를 얹고, 페이지를 떠나면 걷어냄
   useEffect(() => {
     const el = document.createElement("style");
-    el.textContent = buildTokens(d).css;
+    el.textContent = buildTokens(d, ".cp-body").css;
     document.head.append(el);
     return () => el.remove();
   }, [d]);
 
   useEffect(() => {
-    const on = () => setId(read());
-    window.addEventListener("popstate", on);
-    window.addEventListener("hashchange", on);
-    return () => {
-      window.removeEventListener("popstate", on);
-      window.removeEventListener("hashchange", on);
+    const on = () => {
+      setId(read());
+      window.scrollTo({ top: 0 });
     };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
   }, []);
-
-  const go = (next: CompId | null) => (e: MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    history.pushState(null, "", href(next));
-    setId(next);
-    window.scrollTo({ top: 0 });
-  };
 
   const set = <K extends keyof Dials>(k: K, v: Dials[K]) => setD((p) => ({ ...p, [k]: v }));
 
@@ -206,24 +191,24 @@ export default function Components() {
           {range(c.dials.scale, d.scale, 80, 130, 5, (v) => set("scale", v))}
           <Select label={c.dials.density} value={d.density} onChange={(e) => set("density", e.target.value)}
             options={Object.entries(c.density).map(([value, label]) => ({ value, label }))} />
-          <Switch checked={dark} onChange={setDark}>{c.dials.dark}</Switch>
-          <Button variant="ghost" onClick={() => { setD(initial); setDark(false); }}>{c.dials.reset}</Button>
+          <Switch checked={dark} onChange={(v) => setMode(v ? "dark" : "light")}>{c.dials.dark}</Switch>
+          <Button variant="ghost" onClick={() => { setD(initial); setMode(null); }}>{c.dials.reset}</Button>
         </div>
         <p className="hint">{c.previewNote}</p>
       </div>
 
-      <div className="cp-body" data-theme={dark ? "dark" : undefined}>
+      <div className="cp-body" data-theme={dark ? "dark" : "light"}>
         <nav className="cp-list" aria-label={ui.list}>
           <ul>
             <li>
-              <a href={href(null)} onClick={go(null)} aria-current={id === null ? "page" : undefined}>
+              <a href={href(null)} aria-current={id === null ? "page" : undefined}>
                 <span className="cp-num" aria-hidden="true">+</span>
                 <span>{ui.all}</span>
               </a>
             </li>
             {IDS.map((k, i) => (
               <li key={k}>
-                <a href={href(k)} onClick={go(k)} aria-current={id === k ? "page" : undefined}>
+                <a href={href(k)} aria-current={id === k ? "page" : undefined}>
                   <span className="cp-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   <span>{c.sections[k].name}</span>
                 </a>
@@ -231,7 +216,7 @@ export default function Components() {
             ))}
           </ul>
         </nav>
-        <div className="cp-main">{id ? <Detail id={id} go={go} /> : <Overview go={go} />}</div>
+        <div className="cp-main">{id ? <Detail id={id} /> : <Overview />}</div>
       </div>
     </div>
   );

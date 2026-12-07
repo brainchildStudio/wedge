@@ -10,15 +10,27 @@ import Rules from "./pages/Rules";
 
 const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, rules: Rules };
 
+// 주소는 #/<화면>/<하위 경로>. 첫 조각으로 화면을 정하고, 하위 경로는 각 화면이 읽음
 const current = (): NavKey => {
-  const k = location.hash.slice(2) as NavKey;
+  const k = location.hash.slice(2).split(/[/?]/)[0] as NavKey;
   return k in pages ? k : "home";
 };
 
-const initialDark = () => {
-  const saved = localStorage.getItem("theme");
-  return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+// 옛 주소(?component=, ?screen=, ?frame=)를 새 해시 주소로 바꿔 줌
+const migrate = () => {
+  if (!location.search) return;
+  const q = new URLSearchParams(location.search);
+  const comp = q.get("component");
+  const screen = q.get("screen");
+  let next = "";
+  if (comp) next = `#/components/${comp}`;
+  else if (screen) next = `#/screens/${screen}${q.get("frame") === "pc" ? "/pc" : ""}`;
+  if (next) history.replaceState(null, "", `${location.pathname}${next}`);
 };
+migrate();
+
+// 기본은 어둡게. 위 막대 전환으로 저장한 값이 있으면 그것을 따름
+const initialDark = () => localStorage.getItem("theme") !== "light";
 
 export default function App() {
   const [key, setKey] = useState<NavKey>(current);

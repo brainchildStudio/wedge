@@ -16,3 +16,5 @@ export const nav: { key: NavKey; icon: ReactNode }[] = [
   { key: "screens", icon: <Icon><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Icon> },
   { key: "rules", icon: <Icon><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></Icon> },
 ];
+
+export const navIcon = (key: NavKey) => nav.find((n) => n.key === key)?.icon;

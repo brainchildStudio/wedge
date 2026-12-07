@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { buildTokens, type Dials } from "../../scripts/tokens-engine.mjs";
 import { t } from "../copy";
 import { dials as initial } from "../dials";
+import { useTheme } from "../useTheme";
 import { Button, Chip } from "../components";
 import "./tokens.css";
 
@@ -101,16 +102,17 @@ export default function Tokens() {
   const [d, setD] = useState<Dials>(initial);
   const [playing, setPlaying] = useState(false);
   const api = useCopy();
+  const theme = useTheme();
   const built = useMemo(() => buildTokens(d), [d]);
   const idx = built.index as Entry[];
 
-  // 다이얼 미리보기: 토큰 CSS 를 하나 더 얹고, 페이지를 떠나면 걷어냄
+  // 다이얼 미리보기: .tk-scope 안에서만 값을 바꾸는 토큰 CSS 를 얹고, 페이지를 떠나면 걷어냄
   useEffect(() => {
     const el = document.createElement("style");
-    el.textContent = built.css;
+    el.textContent = buildTokens(d, ".tk-scope").css;
     document.head.append(el);
     return () => el.remove();
-  }, [built]);
+  }, [d]);
 
   const by = useMemo(() => new Map(idx.map((r) => [r.name, r])), [idx]);
   const val = (n: string, m: Mode) => by.get(n)?.[m] ?? "";
@@ -169,7 +171,7 @@ export default function Tokens() {
             {pick(c.dials.density, d.density, cc.density, (v) => set("density", v))}
           </div>
 
-          <div className="tk-live" role="group" aria-label={c.dials.live}>
+          <div className="tk-live tk-scope" data-theme={theme} role="group" aria-label={c.dials.live}>
             <Button>{cc.sample.save}</Button>
             <Chip selected>{cc.sample.chips[1]}</Chip>
             <i className="tk-live-box" aria-hidden="true" />
@@ -198,7 +200,7 @@ export default function Tokens() {
           </div>
         </aside>
 
-        <div className="tk-stage">
+        <div className="tk-stage tk-scope" data-theme={theme}>
           <nav className="tk-nav" aria-label={c.title}>
             {NAV.map((k) => (
               <Chip key={k} onClick={() => go(k)}>{c.nav[k]}</Chip>

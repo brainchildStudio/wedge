@@ -113,8 +113,13 @@ function Example({ kind, code }: { kind: "good" | "bad"; code: string }) {
   );
 }
 
+const readHash = () => {
+  const seg = location.hash.split("?")[0].split("/")[2];
+  return docs.some((d) => d.id === seg) ? seg : OVERVIEW;
+};
+
 export default function Rules() {
-  const [cur, setCur] = useState(OVERVIEW);
+  const [cur, setCur] = useState(readHash);
   const [listOpen, setListOpen] = useState(false);
   const doc = docs.find((d) => d.id === cur);
   const toc = useMemo(
@@ -126,11 +131,19 @@ export default function Rules() {
   );
   const [on, setOn] = useState(toc[0].id);
 
+  // 주소가 곧 상태: #/rules/<규칙 id>
   const go = (id: string) => {
-    setCur(id);
-    setListOpen(false);
-    window.scrollTo({ top: 0 });
+    location.hash = id === OVERVIEW ? "/rules" : `/rules/${id}`;
   };
+  useEffect(() => {
+    const on = () => {
+      setCur(readHash());
+      setListOpen(false);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
   // 지금 읽는 제목을 오른쪽 목차에 표시
   useEffect(() => {

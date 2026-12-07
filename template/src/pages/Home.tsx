@@ -3,7 +3,7 @@ import { t } from "../copy";
 import { screens } from "../screens";
 import tokenIndex from "../tokens.index.json";
 import { Button, Card, Input, Select } from "../components";
-import type { NavKey } from "../nav";
+import { navIcon, type NavKey } from "../nav";
 
 const go = (k: NavKey) => {
   location.hash = k === "home" ? "/" : `/${k}`;
@@ -89,13 +89,15 @@ export default function Home() {
         <h2 id="roles-title" className="home-h">{h.roles.title}</h2>
         <ul className="roles">
           <li>
-            <Card title={h.roles.pm.role}>
+            <Card>
+              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("screens")}</span><h3 className="ui-card-title">{h.roles.pm.role}</h3></div>
               <p className="role-desc">{h.roles.pm.desc}</p>
               <div className="role-actions"><Button variant="secondary" onClick={() => go("screens")}>{t.nav.screens}</Button></div>
             </Card>
           </li>
           <li>
-            <Card title={h.roles.designer.role}>
+            <Card>
+              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("tokens")}</span><h3 className="ui-card-title">{h.roles.designer.role}</h3></div>
               <p className="role-desc">{h.roles.designer.desc}</p>
               <div className="role-actions">
                 <Button variant="secondary" onClick={() => go("tokens")}>{t.nav.tokens}</Button>
@@ -104,7 +106,8 @@ export default function Home() {
             </Card>
           </li>
           <li>
-            <Card title={h.roles.dev.role}>
+            <Card>
+              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("rules")}</span><h3 className="ui-card-title">{h.roles.dev.role}</h3></div>
               <p className="role-desc">{h.roles.dev.desc}</p>
               <div className="role-actions">
                 <Button variant="secondary" onClick={() => go("rules")}>{t.nav.rules}</Button>
