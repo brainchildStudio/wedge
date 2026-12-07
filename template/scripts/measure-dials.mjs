@@ -56,7 +56,7 @@ const vivid = (c) => {
   return s >= SAT && l >= 0.12 && l <= 0.88;
 };
 
-export function estimateBrand(m) {
+export function estimateBrand(m, lang = "ko") {
   const pick = (entries) => {
     const score = new Map();
     for (const [css, w] of entries) {
@@ -69,16 +69,16 @@ export function estimateBrand(m) {
   };
   const buttons = (m.controls ?? []).filter((c) => c.bg).map((c) => [c.bg, 3 + Math.sqrt(Math.max(0, c.w * c.h)) / 10]);
   const hit = pick(buttons);
-  if (hit) return { value: hit[0], reason: "버튼·링크 배경에서 가장 눈에 띄는 채도 높은 색" };
+  if (hit) return { value: hit[0], reason: t(lang, "버튼·링크 배경에서 가장 눈에 띄는 채도 높은 색", "Most prominent saturated color in button and link backgrounds") };
   const link = pick((m.links ?? []).map((l) => [l.color, (l.len ?? 1) / 20]));
-  if (link) return { value: link[0], reason: "링크 글자 색(채도 있는 버튼 배경 없음)" };
+  if (link) return { value: link[0], reason: t(lang, "링크 글자 색(채도 있는 버튼 배경 없음)", "Link text color (no saturated button background)") };
   const face = pick(Object.entries(m.bg ?? {}));
-  if (face) return { value: face[0], reason: "채도 높은 큰 면 색(버튼·링크에서는 못 찾음)" };
-  return { value: null, reason: "채도 있는 색을 못 찾아 기존 값 유지" };
+  if (face) return { value: face[0], reason: t(lang, "채도 높은 큰 면 색(버튼·링크에서는 못 찾음)", "Large saturated surface color (none in buttons or links)") };
+  return { value: null, reason: t(lang, "채도 있는 색을 못 찾아 기존 값 유지", "No saturated color found, kept current value") };
 }
 
 // 중립색: 바탕·면(채도 낮은 색)의 색온도. 빨강-파랑 차의 면적 가중 평균이 +2 이상 warm, -2 이하 cool
-export function estimateNeutral(m) {
+export function estimateNeutral(m, lang = "ko") {
   let sum = 0;
   let total = 0;
   for (const [css, w] of Object.entries(m.bg ?? {})) {
@@ -88,45 +88,48 @@ export function estimateNeutral(m) {
     sum += (c.r - c.b) * w;
     total += w;
   }
-  if (!total) return { value: null, reason: "채도 낮은 바탕·면 색이 없어 기존 값 유지" };
+  if (!total) return { value: null, reason: t(lang, "채도 낮은 바탕·면 색이 없어 기존 값 유지", "No low-saturation background found, kept current value") };
   const d = sum / total;
   const value = d >= 2 ? "warm" : d <= -2 ? "cool" : "neutral";
-  return { value, reason: `바탕·면 색 빨강-파랑 차 평균 ${d >= 0 ? "+" : ""}${d.toFixed(1)}` };
+  return { value, reason: t(lang, "바탕·면 색 빨강-파랑 차 평균", "Background red minus blue, average") + ` ${d >= 0 ? "+" : ""}${d.toFixed(1)}` };
 }
 
 // 반경: 버튼·입력·카드 반경의 중앙값을 0~24 짝수로(알약 모양은 24 로 묶음)
-export function estimateRadius(m) {
+export function estimateRadius(m, lang = "ko") {
   const samples = [...(m.controls ?? []), ...(m.cards ?? [])].map((c) => Math.min(24, Math.max(0, c.radius ?? 0)));
   const med = median(samples);
-  if (med === null) return { value: null, reason: "버튼·카드를 못 찾아 기존 값 유지" };
+  if (med === null) return { value: null, reason: t(lang, "버튼·카드를 못 찾아 기존 값 유지", "No buttons or cards found, kept current value") };
   const value = Math.min(24, Math.max(0, Math.round(med / 2) * 2));
-  return { value, reason: `버튼·카드 ${samples.length}개 반경 중앙값 ${med}px` };
+  return { value, reason: t(lang, `버튼·카드 ${samples.length}개 반경 중앙값 ${med}px`, `Median radius of ${samples.length} buttons and cards: ${med}px`) };
 }
 
 // 글자 크기 배율: 본문 글자 크기 / 16 x 100, 80~130
-export function estimateScale(m) {
+export function estimateScale(m, lang = "ko") {
   const px = weightedMedian(m.bodySize);
-  if (px === null) return { value: null, reason: "본문 글자를 못 찾아 기존 값 유지" };
+  if (px === null) return { value: null, reason: t(lang, "본문 글자를 못 찾아 기존 값 유지", "No body text found, kept current value") };
   const value = Math.min(130, Math.max(80, Math.round((px / 16) * 100)));
-  return { value, reason: `본문 글자 ${px}px / 16` };
+  return { value, reason: t(lang, `본문 글자 ${px}px / 16`, `Body text ${px}px / 16`) };
 }
 
 // 밀도: 버튼·입력 높이 중앙값. 48 이상 airy, 그 아래는 regular.
 // compact(36px)는 누르는 것 44px 규칙(touch/min-44)과 부딪혀 제안하지 않음. 원하면 다이얼에서 직접
-export function estimateDensity(m) {
+export function estimateDensity(m, lang = "ko") {
   const med = median((m.controls ?? []).map((c) => c.h));
-  if (med === null) return { value: null, reason: "버튼·입력을 못 찾아 기존 값 유지" };
+  if (med === null) return { value: null, reason: t(lang, "버튼·입력을 못 찾아 기존 값 유지", "No buttons or inputs found, kept current value") };
   const value = med >= 48 ? "airy" : "regular";
-  const note = med < 40 ? ", 44px 규칙 때문에 compact 대신 regular" : "";
-  return { value, reason: `버튼·입력 높이 중앙값 ${Math.round(med)}px${note}` };
+  const note = med < 40 ? t(lang, ", 44px 규칙 때문에 compact 대신 regular", ", regular instead of compact because of the 44px rule") : "";
+  return { value, reason: t(lang, `버튼·입력 높이 중앙값 ${Math.round(med)}px`, `Median button and input height ${Math.round(med)}px`) + note };
 }
+
+// 근거 문구 언어: 앱 언어(studio.config.json 의 lang)를 따름
+const t = (lang, ko, en) => (lang === "en" ? en : ko);
 
 export const DIALS = ["brand", "neutral", "radius", "scale", "density"];
 const FNS = { brand: estimateBrand, neutral: estimateNeutral, radius: estimateRadius, scale: estimateScale, density: estimateDensity };
 
 // current: 지금 다이얼. 돌려주는 dials 는 근거가 없는 것을 current 로 채운 전체 묶음
-export function estimateDials(m, current) {
-  const rows = DIALS.map((dial) => ({ dial, current: current[dial], ...FNS[dial](m) }));
+export function estimateDials(m, current, lang = "ko") {
+  const rows = DIALS.map((dial) => ({ dial, current: current[dial], ...FNS[dial](m, lang) }));
   const dials = Object.fromEntries(rows.map((r) => [r.dial, r.value ?? r.current]));
   return { dials, rows };
 }

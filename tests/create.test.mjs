@@ -338,3 +338,45 @@ test("--from: reference 기록, 끝에 measure 안내, 잘못된 주소는 거�
   assert.match(r.stdout, /pnpm measure https:\/\/example\.com --write/);
   rmSync(d, { recursive: true });
 });
+
+test("measure: 근거 문구는 앱 언어를 따름", async () => {
+  const M = await import("../template/scripts/measure-dials.mjs");
+  const m = { controls: [{ bg: "rgb(80,60,250)", w: 100, h: 44, radius: 8 }], cards: [], links: [], bg: { "rgb(250,250,252)": 100 }, bodySize: { 16: 10 } };
+  const cur = { brand: "#000000", neutral: "warm", radius: 10, scale: 100, density: "regular" };
+  const ko = M.estimateDials(m, cur, "ko").rows.map((r) => r.reason).join(" ");
+  const en = M.estimateDials(m, cur, "en").rows.map((r) => r.reason).join(" ");
+  assert.match(ko, /[가-힣]/);
+  assert.doesNotMatch(en, /[가-힣]/);
+});
+
+test("tone: 버튼과 안내는 글자 수가 아니라 쓰인 자리로 가름", () => {
+  const d = tmp();
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  writeFileSync(join(d, "src/screens/probe.tsx"), [
+    'import { Button } from "../components";',
+    'import { t } from "../copy";',
+    'export const meta = { id: "probe", name: "probe", next: [] as string[] };',
+    "export default function Probe() {",
+    "  const c = t.screens.samples.settings;",
+    "  return (",
+    "    <div>",
+    "      <p>저장하세요</p>",
+    "      <Button>지금 바로 내용을 저장합니다</Button>",
+    "      <Button>{c.probeAction}</Button>",
+    "      <p>{c.probeLead}</p>",
+    "    </div>",
+    "  );",
+    "}",
+  ].join("\n"));
+  const copyPath = join(d, "src/copy.ts");
+  const copy = readFileSync(copyPath, "utf8");
+  const at = copy.indexOf("samples: {") + "samples: {".length;
+  writeFileSync(copyPath, copy.slice(0, at) + ' probeLead: "저장하세요", probeAction: "변경한 내용을 서버로 보내기를 해 주세요",' + copy.slice(at));
+  const r = spawnSync("node", ["scripts/tone.mjs"], { cwd: d, encoding: "utf8" });
+  const hits = r.stdout.split("\n").filter((l) => /button-noun/.test(l));
+  assert.equal(hits.length, 2, r.stdout);
+  assert.ok(hits.some((l) => /probe\.tsx:9/.test(l))); // 버튼 안 긴 문장(예전에는 글자 수로 안내로 봄)
+  assert.ok(hits.some((l) => /보내기를 해 주세요/.test(l))); // <Button> 에 쓰인 copy 키
+  assert.ok(!hits.some((l) => /probe\.tsx:8/.test(l))); // <p> 안 짧은 문장(예전에는 버튼으로 봄)
+  rmSync(d, { recursive: true });
+});

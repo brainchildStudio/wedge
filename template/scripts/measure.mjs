@@ -117,7 +117,7 @@ const m = {
   links: raw.flatMap((r) => r.links),
 };
 const tokens = JSON.parse(readFileSync(tokensPath, "utf8"));
-const { dials, rows } = estimateDials(m, tokens.dials);
+const { dials, rows } = estimateDials(m, tokens.dials, en ? "en" : "ko");
 
 // 표 출력(한글은 두 칸으로 셈)
 const width = (s) => [...String(s)].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e80 ? 2 : 1), 0);
