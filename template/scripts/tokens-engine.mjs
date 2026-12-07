@@ -69,13 +69,14 @@ export function buildTokens(dials, scope) {
 
   const lBase = LIGHT_BASE[dials.neutral] ?? LIGHT_BASE.cool;
   const light = {
+    "surface-floor": mix(lBase, anchor, 0.07),
     "surface-canvas": lBase,
     "surface-raised": WHITE,
     "surface-sunken": mix(lBase, anchor, 0.045),
     "border-default": mix(WHITE, anchor, 0.12),
     "text-default": neutral[900],
   };
-  const lSurfaces = [light["surface-canvas"], light["surface-raised"], light["surface-sunken"]];
+  const lSurfaces = [light["surface-floor"], light["surface-canvas"], light["surface-raised"], light["surface-sunken"]];
   light["text-muted"] = ensureAll(neutral[600], lSurfaces, ink);
   light["accent-default"] = ensure(brand, WHITE, ink);
   light["accent-soft"] = accentRamp[50];
@@ -88,14 +89,15 @@ export function buildTokens(dials, scope) {
   // 어둡게: 바탕 < 카드(면 밝기 차) < 위쪽 밝은 선. 입력 우물은 바탕보다 한 단 꺼진 면
   const dCanvas = DARK_BASE[dials.neutral] ?? DARK_BASE.cool;
   const dark = {
+    "surface-floor": mix(dCanvas, BLACK, 0.5),
     "surface-canvas": dCanvas,
     "surface-raised": mix(dCanvas, WHITE, 0.05),
     "surface-sunken": mix(dCanvas, BLACK, 0.4),
     "border-default": mix(dCanvas, WHITE, 0.12),
     "text-default": mix(dCanvas, WHITE, 0.94),
   };
-  const dSurfaces = [dark["surface-canvas"], dark["surface-raised"], dark["surface-sunken"]];
-  dark["text-muted"] = ensureAll(mix(dCanvas, WHITE, 0.62), [dark["surface-raised"], dark["surface-canvas"]], WHITE);
+  const dSurfaces = [dark["surface-floor"], dark["surface-canvas"], dark["surface-raised"], dark["surface-sunken"]];
+  dark["text-muted"] = ensureAll(mix(dCanvas, WHITE, 0.62), [dark["surface-raised"], dark["surface-canvas"], dark["surface-floor"]], WHITE);
   dark["accent-default"] = ensure(brand, dark["surface-raised"], WHITE);
   dark["accent-soft"] = mix(dCanvas, brand, 0.16);
   dark["accent-text"] = ensureAll(brand, [...dSurfaces, dark["accent-soft"]], WHITE);
@@ -125,6 +127,8 @@ export function buildTokens(dials, scope) {
     "radius-3": `${Math.round(r * 1.5)}px`,
     "radius-4": `${r * 2}px`,
     "radius-full": "999px",
+    "panel-radius": `${Math.round(r * 1.4)}px`,
+    "panel-gap": "8px",
     "stroke-1": "1px",
     "stroke-2": "2px",
     "overlay": `rgb(${anchor.join(" ")} / 0.6)`,

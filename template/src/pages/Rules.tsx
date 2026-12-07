@@ -140,6 +140,7 @@ export default function Rules() {
       setCur(readHash());
       setListOpen(false);
       window.scrollTo({ top: 0 });
+      document.querySelector(".rd-main")?.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
@@ -168,7 +169,7 @@ export default function Rules() {
 
   return (
     <div className="rd">
-      <aside className="rd-side">
+      <aside className="rd-side panel" data-scroll>
         <button type="button" className="rd-toggle" aria-expanded={listOpen} aria-controls="rd-nav" onClick={() => setListOpen(!listOpen)}>
           <span>{u.listToggle}</span>
           <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
@@ -197,7 +198,8 @@ export default function Rules() {
         </nav>
       </aside>
 
-      <article className="rd-main">
+      <article className="rd-main panel" data-scroll>
+        <div className="rd-main-body">
         <p className="rd-crumb">
           <button type="button" onClick={() => go(OVERVIEW)}>{u.crumb}</button>
           <span aria-hidden="true">/</span>
@@ -277,9 +279,10 @@ export default function Rules() {
             </button>
           )}
         </nav>
+        </div>
       </article>
 
-      <aside className="rd-toc" aria-label={u.onPage}>
+      <aside className="rd-toc panel" data-scroll aria-label={u.onPage}>
         <p>{u.onPage}</p>
         <ul>
           {toc.map((x) => (

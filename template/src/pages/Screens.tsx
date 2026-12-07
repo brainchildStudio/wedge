@@ -61,51 +61,51 @@ export default function Screens() {
 
   return (
     <div className="sp">
-      <header className="sp-head">
-        <div>
-          <h1 className="sp-title">{h.title}</h1>
-          <p className="lead sp-lead">{h.lead}</p>
-        </div>
-        <div className="sp-frames" role="group" aria-label={h.frameLabel}>
-          {(["phone", "pc"] as const).map((f) => (
-            <Chip key={f} selected={f === frame} onClick={() => select(id, f)}>{h[f]}</Chip>
-          ))}
-        </div>
-      </header>
+      <nav className="sp-list panel" data-scroll aria-label={h.listLabel}>
+        <ul className="sp-thumbs" data-kind={frame}>
+          {screens.map((s) => {
+            const on = s.meta.id === id;
+            const Thumb = s.Component;
+            return (
+              <li key={s.meta.id} className="sp-thumb" data-on={on || undefined}>
+                <ScaledFrame key={frame} kind={frame} inert>
+                  <Thumb />
+                </ScaledFrame>
+                <button type="button" className="sp-thumb-hit" aria-pressed={on} onClick={() => pick(s.meta.id)}>
+                  <span className="sp-thumb-name">{s.meta.name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-      <div className="sp-body">
-        <nav className="sp-list" aria-label={h.listLabel}>
-          <ul className="sp-thumbs" data-kind={frame}>
-            {screens.map((s) => {
-              const on = s.meta.id === id;
-              const Thumb = s.Component;
-              return (
-                <li key={s.meta.id} className="sp-thumb" data-on={on || undefined}>
-                  <ScaledFrame key={frame} kind={frame} inert>
-                    <Thumb />
-                  </ScaledFrame>
-                  <button type="button" className="sp-thumb-hit" aria-pressed={on} onClick={() => pick(s.meta.id)}>
-                    <span className="sp-thumb-name">{s.meta.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <section className="sp-stage" aria-label={h.stageLabel}>
-          <div className="sp-stage-bar">
-            <code className="sp-path">{file}</code>
-            <span className="hint sp-size">{h.size} {size.w} × {size.h}{scale ? ` · ${Math.round(scale * 100)}%` : ""}</span>
+      <section className="sp-stage panel" aria-label={h.stageLabel}>
+        <header className="sp-head">
+          <div>
+            <h1 className="sp-title">{h.title}</h1>
+            <p className="lead sp-lead">{h.lead}</p>
           </div>
-          <div className="sp-canvas" data-kind={frame}>
-            <ScaledFrame key={`${frame}-${id}`} kind={frame} onScale={setScale}>
-              <Component />
-            </ScaledFrame>
+          <code className="sp-path">{file}</code>
+        </header>
+        <div className="sp-canvas" data-kind={frame}>
+          <ScaledFrame key={`${frame}-${id}`} kind={frame} onScale={setScale}>
+            <Component />
+          </ScaledFrame>
+        </div>
+        <div className="sp-dock">
+          <div className="pill" role="group" aria-label={h.frameLabel}>
+            {(["phone", "pc"] as const).map((f) => (
+              <Chip key={f} selected={f === frame} onClick={() => select(id, f)}>{h[f]}</Chip>
+            ))}
+            <i className="pill-sep" aria-hidden="true" />
+            <span className="pill-text">{h.size} {size.w} × {size.h}{scale ? ` · ${Math.round(scale * 100)}%` : ""}</span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <aside className="sp-info" aria-label={h.info}>
+      <aside className="sp-info panel" data-scroll aria-label={h.info}>
+        <div className="sp-info-body">
           <h2 className="sp-name">{meta.name}</h2>
           <dl className="sp-facts">
             <div>
@@ -145,8 +145,8 @@ export default function Screens() {
               <span className="hint" role="status">{state === "done" ? h.ask.copied : state === "fail" ? h.ask.fail : ""}</span>
             </div>
           </div>
-        </aside>
-      </div>
+        </div>
+      </aside>
     </div>
   );
 }

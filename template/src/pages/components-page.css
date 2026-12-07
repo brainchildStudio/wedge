@@ -1,25 +1,38 @@
 /* 컴포넌트 화면 배치: 왼쪽 목록 + 오른쪽 상세. 값은 토큰 변수만 사용 */
 
-.cp-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-5); margin-bottom: var(--space-4); }
-.cp-top .lead { margin: 0; }
+/* 화면 구성: 위 머리 패널, 왼쪽 목록 패널, 가운데 무대 패널, 오른쪽 미리보기 다이얼 패널 */
+.cp { display: grid; gap: var(--panel-gap); min-width: 0; }
+.cp-top { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-4); }
+.cp-top h1 { margin: 0; font-size: var(--text-xl); }
+.cp-top .lead { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
 .cp-dial-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4) 0 var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); background: var(--surface-raised); color: var(--text-default); font: inherit; font-weight: 600; cursor: pointer; transition: background var(--motion-fast); }
 .cp-dial-btn:hover { background: color-mix(in srgb, var(--surface-raised), var(--text-default) 7%); }
 :is(.cp-dial-btn, .cp-list a, .cp-tile, .cp-pager a, .cp-code pre, .cp-crumb a):focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
 .cp-chev { width: 1.25rem; height: 1.25rem; transition: transform var(--motion-fast); }
 .cp-dial-btn[aria-expanded="true"] .cp-chev { transform: rotate(180deg); }
-.cp-dials { margin-bottom: var(--space-4); padding: var(--space-4); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-raised); box-shadow: inset 0 var(--stroke-1) 0 var(--edge-hi); }
 .cp-dials[hidden] { display: none; }
 .cp-dials .hint { margin: var(--space-3) 0 0; }
 
-/* 틀: 어둡게 보기 다이얼은 이 영역만 바꿈 */
-.cp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-4); background: var(--surface-canvas); color: var(--text-default); }
-.cp-main { min-width: 0; }
+/* 미리보기 영역: 어둡게 보기 다이얼은 이 안의 패널만 바꿈(껍데기만 사라지고 값은 아래로 내려감) */
+.cp-body { display: contents; color: var(--text-default); }
+.cp-main { padding: var(--space-4); }
 @media (min-width: 64rem) {
-  .cp-body { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-6); padding: var(--space-5); }
+  .cp { height: 100%; min-height: 0; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .cp-top { grid-column: 1 / -1; }
+  .cp-main { padding: var(--space-5); }
+}
+@media (min-width: 84rem) {
+  .cp { grid-template-columns: 13rem minmax(0, 1fr) 17rem; }
+  .cp-dial-btn { display: none; }
+  .cp-dials[hidden] { display: flex; }
+}
+@media (min-width: 64rem) and (max-width: 83.99rem) {
+  .cp-dials:not([hidden]) { position: absolute; inset-block: var(--space-3); right: var(--space-3); width: 17rem; z-index: 5; box-shadow: var(--shadow-2); }
+  .page { position: relative; }
 }
 
-/* 목록: 모바일은 가로 띠, PC 는 세로 선을 따라 내려가는 목차 */
-.cp-list { min-width: 0; }
+/* 목록: 모바일은 가로 띠, PC 는 패널 안 세로 목록 */
+.cp-list { padding: var(--space-3); }
 .cp-list ul { margin: 0; padding: 0 0 var(--space-1); list-style: none; display: flex; gap: var(--space-2); overflow-x: auto; scroll-snap-type: x proximity; }
 .cp-list li { flex: none; scroll-snap-align: start; }
 .cp-list a { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); color: var(--text-muted); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background var(--motion-fast), color var(--motion-fast); }
@@ -28,10 +41,9 @@
 .cp-num { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .cp-list .cp-num { display: none; }
 @media (min-width: 64rem) {
-  .cp-list { position: sticky; top: calc(var(--control-h) + var(--space-6)); align-self: start; }
-  .cp-list ul { display: grid; gap: 0; overflow: visible; padding: 0; border-left: var(--stroke-1) solid var(--border-default); }
-  .cp-list a { margin-left: calc(var(--stroke-2) * -1); padding: 0 var(--space-3); border: 0; border-left: var(--stroke-2) solid transparent; border-radius: 0 var(--radius-2) var(--radius-2) 0; }
-  .cp-list a[aria-current="page"] { background: transparent; border-left-color: var(--text-default); }
+  .cp-list ul { display: grid; gap: var(--space-1); overflow: visible; padding: 0; }
+  .cp-list a { padding: 0 var(--space-3); border: var(--stroke-1) solid transparent; border-radius: var(--radius-2); }
+  .cp-list a[aria-current="page"] { background: var(--surface-raised); border-color: var(--border-default); box-shadow: inset 0 var(--stroke-1) 0 var(--edge-hi); }
   .cp-list .cp-num { display: inline; width: 1.5rem; }
   .cp-list a[aria-current="page"] .cp-num { color: var(--accent-text); font-weight: 700; }
 }
@@ -98,3 +110,12 @@
 .cp-tile-meta { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-content: start; padding: var(--space-3) var(--space-4); }
 .cp-tile-name { font-weight: 700; }
 .cp-tile-note { grid-column: 1 / -1; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
+
+/* 좁은 화면은 머리 아래에 다이얼, 넓은 화면은 오른쪽 패널 */
+@media (max-width: 63.99rem) {
+  .cp-top { order: -2; }
+  .cp-dials { order: -1; }
+}
+@media (min-width: 64rem) {
+  .cp-dials .dial-bar { grid-template-columns: minmax(0, 1fr); }
+}

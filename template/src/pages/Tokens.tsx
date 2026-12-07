@@ -17,7 +17,7 @@ type Row = { name: string; kind: Kind; on?: string };
 
 // 역할별 묶음. fill 은 값이 바탕, text 는 값이 글자, line 은 값이 선, on 은 값이 강조 바탕 위 글자
 const ROLES: { id: Role; rows: Row[] }[] = [
-  { id: "surface", rows: [{ name: "surface-canvas", kind: "fill" }, { name: "surface-raised", kind: "fill" }, { name: "surface-sunken", kind: "fill" }] },
+  { id: "surface", rows: [{ name: "surface-floor", kind: "fill" }, { name: "surface-canvas", kind: "fill" }, { name: "surface-raised", kind: "fill" }, { name: "surface-sunken", kind: "fill" }] },
   { id: "text", rows: [{ name: "text-default", kind: "text" }, { name: "text-muted", kind: "text" }, { name: "accent-text", kind: "text" }, { name: "danger-text", kind: "text" }] },
   { id: "line", rows: [{ name: "border-default", kind: "line" }, { name: "border-strong", kind: "line" }] },
   { id: "accent", rows: [{ name: "accent-default", kind: "fill", on: "accent-on" }, { name: "accent-soft", kind: "fill" }, { name: "accent-on", kind: "on", on: "accent-default" }] },
@@ -143,13 +143,8 @@ export default function Tokens() {
 
   return (
     <div className="tk">
-      <header className="tk-head">
-        <h1>{c.title}</h1>
-        <p className="lead">{c.lead}</p>
-      </header>
-
       <div className="tk-body">
-        <aside className="tk-panel" aria-label={c.dials.title}>
+        <aside className="tk-panel panel" data-scroll aria-label={c.dials.title}>
           <div className="tk-panel-top">
             <h2>{c.dials.title}</h2>
             <Button variant="ghost" onClick={() => setD(initial)} disabled={same}>{c.dials.reset}</Button>
@@ -200,13 +195,20 @@ export default function Tokens() {
           </div>
         </aside>
 
-        <div className="tk-stage tk-scope" data-theme={theme}>
-          <nav className="tk-nav" aria-label={c.title}>
-            {NAV.map((k) => (
-              <Chip key={k} onClick={() => go(k)}>{c.nav[k]}</Chip>
-            ))}
-          </nav>
+        <div className="tk-main">
+          <header className="tk-head panel">
+            <div className="tk-head-text">
+              <h1>{c.title}</h1>
+              <p className="lead">{c.lead}</p>
+            </div>
+            <nav className="tk-nav" aria-label={c.title}>
+              {NAV.map((k) => (
+                <Chip key={k} onClick={() => go(k)}>{c.nav[k]}</Chip>
+              ))}
+            </nav>
+          </header>
 
+          <div className="tk-stage tk-scope panel" data-scroll data-theme={theme}>
           <section id="tk-color" className="tk-sec" aria-labelledby="tk-color-h">
             <h2 id="tk-color-h">{c.color.title}</h2>
             <p className="hint">{c.color.lead}</p>
@@ -368,6 +370,7 @@ export default function Tokens() {
               <span className="tk-bar-track tk-veil"><i /></span>
             </div>
           </section>
+          </div>
         </div>
       </div>
     </div>

@@ -47,76 +47,80 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-form">
-          <h1 id="hero-title" className="hero-title">{h.title}</h1>
-          <p className="hero-lead">{h.lead}</p>
-          <Select
-            id="ask-screen"
-            label={h.screen}
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-            options={screens.length ? screens.map((s) => ({ value: s.meta.id, label: s.meta.name })) : [{ value: "", label: h.noScreen }]}
-          />
-          <Input label={h.ask} value={ask} placeholder={h.askPlaceholder} onChange={(e) => setAsk(e.target.value)} />
-        </div>
-        <div className="hero-out">
-          <span className="ui-label">{h.preview}</span>
-          <pre className="code hero-code" tabIndex={0}>{request}</pre>
-          <div className="hero-actions">
-            <Button onClick={copy} disabled={!file}>{h.copy}</Button>
-            <span className="hint" role="status">{state === "done" ? h.copied : state === "fail" ? h.copyFail : ""}</span>
+      <section className="hero panel" data-scroll aria-labelledby="hero-title">
+        <div className="hero-body">
+          <div className="hero-form">
+            <h1 id="hero-title" className="hero-title">{h.title}</h1>
+            <p className="hero-lead">{h.lead}</p>
+            <Select
+              id="ask-screen"
+              label={h.screen}
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+              options={screens.length ? screens.map((s) => ({ value: s.meta.id, label: s.meta.name })) : [{ value: "", label: h.noScreen }]}
+            />
+            <Input label={h.ask} value={ask} placeholder={h.askPlaceholder} onChange={(e) => setAsk(e.target.value)} />
+          </div>
+          <div className="hero-out">
+            <span className="ui-label">{h.preview}</span>
+            <pre className="code hero-code" tabIndex={0}>{request}</pre>
+            <div className="hero-actions">
+              <Button onClick={copy} disabled={!file}>{h.copy}</Button>
+              <span className="hint" role="status">{state === "done" ? h.copied : state === "fail" ? h.copyFail : ""}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="stats-title">
-        <h2 id="stats-title" className="home-h">{h.stats.title}</h2>
-        <ul className="stats">
-          {stats.map(({ key, value }) => (
-            <li key={key}>
-              <Card>
-                <span className="stat-num">{value}</span>
-                <span className="stat-label">{h.stats[key].label}</span>
-                <span className="hint">{h.stats[key].note}</span>
-              </Card>
+      <div className="home-cards">
+        <section className="home-roles" aria-labelledby="roles-title">
+          <h2 id="roles-title" className="sr-only">{h.roles.title}</h2>
+          <ul className="roles">
+            <li>
+              <div className="panel role">
+                <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("screens")}</span><h3 className="ui-card-title">{h.roles.pm.role}</h3></div>
+                <p className="role-desc">{h.roles.pm.desc}</p>
+                <div className="role-actions"><Button variant="secondary" onClick={() => go("screens")}>{t.nav.screens}</Button></div>
+              </div>
             </li>
-          ))}
-        </ul>
-      </section>
+            <li>
+              <div className="panel role">
+                <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("tokens")}</span><h3 className="ui-card-title">{h.roles.designer.role}</h3></div>
+                <p className="role-desc">{h.roles.designer.desc}</p>
+                <div className="role-actions">
+                  <Button variant="secondary" onClick={() => go("tokens")}>{t.nav.tokens}</Button>
+                  <Button variant="secondary" onClick={() => go("components")}>{t.nav.components}</Button>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div className="panel role">
+                <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("rules")}</span><h3 className="ui-card-title">{h.roles.dev.role}</h3></div>
+                <p className="role-desc">{h.roles.dev.desc}</p>
+                <div className="role-actions">
+                  <Button variant="secondary" onClick={() => go("rules")}>{t.nav.rules}</Button>
+                  <Button variant="secondary" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("ask-screen")?.focus({ preventScroll: true }); }}>{h.roles.dev.ask}</Button>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
 
-      <section aria-labelledby="roles-title">
-        <h2 id="roles-title" className="home-h">{h.roles.title}</h2>
-        <ul className="roles">
-          <li>
-            <Card>
-              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("screens")}</span><h3 className="ui-card-title">{h.roles.pm.role}</h3></div>
-              <p className="role-desc">{h.roles.pm.desc}</p>
-              <div className="role-actions"><Button variant="secondary" onClick={() => go("screens")}>{t.nav.screens}</Button></div>
-            </Card>
-          </li>
-          <li>
-            <Card>
-              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("tokens")}</span><h3 className="ui-card-title">{h.roles.designer.role}</h3></div>
-              <p className="role-desc">{h.roles.designer.desc}</p>
-              <div className="role-actions">
-                <Button variant="secondary" onClick={() => go("tokens")}>{t.nav.tokens}</Button>
-                <Button variant="secondary" onClick={() => go("components")}>{t.nav.components}</Button>
-              </div>
-            </Card>
-          </li>
-          <li>
-            <Card>
-              <div className="role-head"><span className="ui-icon-chip" aria-hidden="true">{navIcon("rules")}</span><h3 className="ui-card-title">{h.roles.dev.role}</h3></div>
-              <p className="role-desc">{h.roles.dev.desc}</p>
-              <div className="role-actions">
-                <Button variant="secondary" onClick={() => go("rules")}>{t.nav.rules}</Button>
-                <Button variant="secondary" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("ask-screen")?.focus({ preventScroll: true }); }}>{h.roles.dev.ask}</Button>
-              </div>
-            </Card>
-          </li>
-        </ul>
-      </section>
+        <section className="panel" aria-labelledby="stats-title">
+          <div className="panel-head"><h2 id="stats-title" className="panel-h home-h">{h.stats.title}</h2></div>
+          <ul className="stats">
+            {stats.map(({ key, value }) => (
+              <li key={key}>
+                <Card>
+                  <span className="stat-num">{value}</span>
+                  <span className="stat-label">{h.stats[key].label}</span>
+                  <span className="hint">{h.stats[key].note}</span>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

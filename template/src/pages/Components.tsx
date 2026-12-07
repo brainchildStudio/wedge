@@ -159,6 +159,7 @@ export default function Components() {
     const on = () => {
       setId(read());
       window.scrollTo({ top: 0 });
+      document.querySelector(".cp-main")?.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
@@ -168,8 +169,8 @@ export default function Components() {
 
   return (
     <div className="cp">
-      <header className="cp-top">
-        <div>
+      <header className="cp-top panel">
+        <div className="cp-top-text">
           <h1>{c.title}</h1>
           <p className="lead">{c.lead}</p>
         </div>
@@ -179,26 +180,8 @@ export default function Components() {
         </button>
       </header>
 
-      <div id="cp-dials" className="cp-dials" hidden={!dials}>
-        <div className="dial-bar" role="group" aria-label={c.dials.title}>
-          <label className="ui-field">
-            <span className="ui-label">{c.dials.brand}</span>
-            <input className="dial-color" type="color" value={d.brand} onChange={(e) => set("brand", e.target.value)} />
-          </label>
-          <Select label={c.dials.neutral} value={d.neutral} onChange={(e) => set("neutral", e.target.value)}
-            options={Object.entries(c.neutral).map(([value, label]) => ({ value, label }))} />
-          {range(c.dials.radius, d.radius, 0, 24, 2, (v) => set("radius", v))}
-          {range(c.dials.scale, d.scale, 80, 130, 5, (v) => set("scale", v))}
-          <Select label={c.dials.density} value={d.density} onChange={(e) => set("density", e.target.value)}
-            options={Object.entries(c.density).map(([value, label]) => ({ value, label }))} />
-          <Switch checked={dark} onChange={(v) => setMode(v ? "dark" : "light")}>{c.dials.dark}</Switch>
-          <Button variant="ghost" onClick={() => { setD(initial); setMode(null); }}>{c.dials.reset}</Button>
-        </div>
-        <p className="hint">{c.previewNote}</p>
-      </div>
-
       <div className="cp-body" data-theme={dark ? "dark" : "light"}>
-        <nav className="cp-list" aria-label={ui.list}>
+        <nav className="cp-list panel" data-scroll aria-label={ui.list}>
           <ul>
             <li>
               <a href={href(null)} aria-current={id === null ? "page" : undefined}>
@@ -216,8 +199,29 @@ export default function Components() {
             ))}
           </ul>
         </nav>
-        <div className="cp-main">{id ? <Detail id={id} /> : <Overview />}</div>
+        <div className="cp-main panel" data-scroll>{id ? <Detail id={id} /> : <Overview />}</div>
       </div>
+
+      <aside id="cp-dials" className="cp-dials panel" data-scroll hidden={!dials} aria-label={c.dials.title}>
+        <div className="panel-head"><h2 className="panel-h">{c.dials.title}</h2></div>
+        <div className="panel-body">
+          <div className="dial-bar" role="group" aria-label={c.dials.title}>
+            <label className="ui-field">
+              <span className="ui-label">{c.dials.brand}</span>
+              <input className="dial-color" type="color" value={d.brand} onChange={(e) => set("brand", e.target.value)} />
+            </label>
+            <Select label={c.dials.neutral} value={d.neutral} onChange={(e) => set("neutral", e.target.value)}
+              options={Object.entries(c.neutral).map(([value, label]) => ({ value, label }))} />
+            {range(c.dials.radius, d.radius, 0, 24, 2, (v) => set("radius", v))}
+            {range(c.dials.scale, d.scale, 80, 130, 5, (v) => set("scale", v))}
+            <Select label={c.dials.density} value={d.density} onChange={(e) => set("density", e.target.value)}
+              options={Object.entries(c.density).map(([value, label]) => ({ value, label }))} />
+            <Switch checked={dark} onChange={(v) => setMode(v ? "dark" : "light")}>{c.dials.dark}</Switch>
+            <Button variant="ghost" onClick={() => { setD(initial); setMode(null); }}>{c.dials.reset}</Button>
+          </div>
+          <p className="hint">{c.previewNote}</p>
+        </div>
+      </aside>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import Tokens from "./pages/Tokens";
 import Components from "./pages/Components";
 import Screens from "./pages/Screens";
 import Rules from "./pages/Rules";
+import tokenIndex from "./tokens.index.json";
+import lintResult from "./lint.result.json";
 
 const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, rules: Rules };
 
@@ -84,20 +86,31 @@ export default function App() {
       {open && <button type="button" className="scrim" aria-label={t.shell.close} onClick={() => setOpen(false)} />}
       <div className="shell-main">
         <header className="topbar">
-          <button type="button" className="menu-btn" aria-label={t.shell.menu} aria-expanded={open} aria-controls="rail" onClick={() => setOpen(true)}>
-            <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          </button>
-          <a className="brand" href="#/">{studioName}</a>
+          <div className="topbar-start">
+            <button type="button" className="menu-btn" aria-label={t.shell.menu} aria-expanded={open} aria-controls="rail" onClick={() => setOpen(true)}>
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <a className="brand" href="#/">{studioName}</a>
+            <span className="crumb" aria-hidden="true">/</span>
+            <span className="crumb" aria-current="page">{t.nav[key]}</span>
+          </div>
           <div className="topbar-search">
             <Input label={<span className="sr-only">{t.shell.search}</span>} placeholder={`${t.shell.search} (${t.shell.searchSoon})`} disabled />
           </div>
-          <Switch checked={dark} onChange={setDark} className="theme-switch">
-            <span className="theme-label">{t.shell.theme}</span>
-          </Switch>
+          <div className="topbar-end">
+            <Switch checked={dark} onChange={setDark} className="theme-switch">
+              <span className="theme-label">{t.shell.theme}</span>
+            </Switch>
+          </div>
         </header>
         <main className="page">
           <Page />
         </main>
+        <footer className="statusbar">
+          <span>{t.shell.status.tokens} {tokenIndex.length}</span>
+          <span className="status-lint" data-clean={lintResult.total === 0 || undefined}><i aria-hidden="true" />{t.shell.status.lint} {lintResult.total}</span>
+          <span className="status-end">{t.shell.status.mode} {dark ? t.shell.status.dark : t.shell.status.light}</span>
+        </footer>
       </div>
     </div>
   );

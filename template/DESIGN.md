@@ -18,7 +18,8 @@ __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는
 
 | 역할 | 토큰 |
 |---|---|
-| 바탕 | `--surface-canvas` |
+| 바닥(패널 뒤) | `--surface-floor` |
+| 패널 면 | `--surface-canvas` |
 | 카드 | `--surface-raised` |
 | 눌린 바탕 | `--surface-sunken` |
 | 선 | `--border-default` |

@@ -18,7 +18,8 @@ Design rules for __NAME__. People and AI that build or edit screens use only the
 
 | Role | Token |
 |---|---|
-| Background | `--surface-canvas` |
+| Floor (behind panels) | `--surface-floor` |
+| Panel face | `--surface-canvas` |
 | Card | `--surface-raised` |
 | Sunken background | `--surface-sunken` |
 | Line | `--border-default` |

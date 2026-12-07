@@ -2,7 +2,7 @@ import config from "../studio.config.json";
 
 const ko = {
   nav: { home: "홈", tokens: "토큰", components: "컴포넌트", screens: "화면", rules: "규칙" },
-  shell: { menu: "메뉴 열기", close: "메뉴 닫기", search: "검색", searchSoon: "준비 중", theme: "어둡게", navLabel: "주요 메뉴" },
+  shell: { menu: "메뉴 열기", close: "메뉴 닫기", search: "검색", searchSoon: "준비 중", theme: "어둡게", navLabel: "주요 메뉴", status: { tokens: "토큰", lint: "린트", mode: "모드", dark: "어둡게", light: "밝게" } },
   home: {
     title: "AI 에게 맡기기",
     lead: "화면을 고르고 바꿀 내용을 적으면, 에이전트가 바로 고칠 수 있는 요청문 생성",
@@ -326,7 +326,7 @@ const ko = {
 
 const en: typeof ko = {
   nav: { home: "Home", tokens: "Tokens", components: "Components", screens: "Screens", rules: "Rules" },
-  shell: { menu: "Open menu", close: "Close menu", search: "Search", searchSoon: "Coming soon", theme: "Dark", navLabel: "Main menu" },
+  shell: { menu: "Open menu", close: "Close menu", search: "Search", searchSoon: "Coming soon", theme: "Dark", navLabel: "Main menu", status: { tokens: "Tokens", lint: "Lint", mode: "Mode", dark: "Dark", light: "Light" } },
   home: {
     title: "Hand it to the AI",
     lead: "Pick a screen and describe the change to get a request an agent can act on right away",

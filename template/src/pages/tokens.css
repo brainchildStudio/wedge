@@ -1,15 +1,17 @@
 /* 토큰 화면: 왼쪽 조절판 + 오른쪽 견본. 값은 토큰 변수만 사용 */
 
-.tk { display: grid; gap: var(--space-5); }
-.tk-head h1 { margin: 0 0 var(--space-2); }
-.tk-head .lead { margin: 0; max-width: 44rem; }
-.tk-body { display: grid; gap: var(--space-5); align-items: start; }
+.tk, .tk-body { display: grid; gap: var(--panel-gap); min-width: 0; }
+.tk-body { align-items: start; }
+.tk-main { display: grid; gap: var(--panel-gap); min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+.tk-head { gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.tk-head h1 { margin: 0; font-size: var(--text-xl); }
+.tk-head .lead { margin: var(--space-1) 0 0; max-width: 52rem; font-size: var(--text-sm); }
 /* 다이얼 미리보기 영역: 이 안에서만 다이얼 값이 보임(레일, 위 막대는 그대로) */
-.tk-scope { background: var(--surface-canvas); color: var(--text-default); }
-.tk-stage { min-width: 0; display: grid; gap: var(--space-7); padding: var(--space-5); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-4); }
+.tk-scope { color: var(--text-default); }
+.tk-stage { display: grid; gap: var(--space-7); align-content: start; padding: var(--space-5); }
 
 /* 조절판 */
-.tk-panel { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--surface-raised); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-4); box-shadow: inset 0 var(--stroke-1) 0 var(--edge-hi); min-width: 0; }
+.tk-panel { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-4); }
 .tk-panel h2, .tk-panel h3 { margin: 0; font-size: var(--text-md); font-weight: 700; }
 .tk-panel-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .tk-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
@@ -40,7 +42,7 @@
 
 /* 견본 위쪽 이동 칩 */
 .tk-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tk-sec { scroll-margin-top: var(--space-8); }
+.tk-sec { scroll-margin-top: var(--space-4); }
 .tk-sec > h2 { margin: 0 0 var(--space-1); font-size: var(--text-xl); letter-spacing: -0.03em; }
 .tk-sec > .hint { margin: 0 0 var(--space-4); }
 .tk-sub { margin: var(--space-5) 0 var(--space-2); font-size: var(--text-md); }
@@ -120,11 +122,12 @@
   .tk-fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tk-dials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 72rem) {
-  .tk-body { grid-template-columns: 19rem minmax(0, 1fr); gap: var(--space-6); }
-  .tk-panel { position: sticky; top: var(--space-8); max-height: calc(100vh - var(--space-8) - var(--space-4)); overflow-y: auto; }
+@media (min-width: 64rem) {
+  .tk, .tk-body { height: 100%; min-height: 0; }
+  .tk-body { grid-template-columns: 19rem minmax(0, 1fr); align-items: stretch; }
   .tk-dials { grid-template-columns: 1fr; }
 }
 @media (min-width: 90rem) {
   .tk-roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.tk-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
