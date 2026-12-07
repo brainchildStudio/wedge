@@ -1,6 +1,7 @@
 {
   "name": "create-wedge",
   "version": "0.1.0",
+  "private": true,
   "description": "Scaffold a design workspace your team shares with AI agents: tokens, components, screens, rules, flows, reviews.",
   "keywords": [
     "design-system",
