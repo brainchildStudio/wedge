@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedge | AI가 바로 읽고 고치는 팀의 디자인 작업 웹</title>
+<meta name="description" content="npm create wedge 한 줄로 세우는, 팀이 AI와 함께 쓰는 디자인 작업 웹.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wedge">
+<meta property="og:description" content="npm create wedge 한 줄로 세우는, 팀이 AI와 함께 쓰는 디자인 작업 웹.">
+<meta property="og:image" content="https://wedge.brainchild.studio/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/mark-66.png">
+<script>try{if(localStorage.getItem("wedge-lang")==="en")document.documentElement.dataset.boot="en"}catch(e){}</script>
+<style>
+@font-face{font-family:"Pretendard";src:url(assets/PretendardVariable.woff2) format("woff2-variations");font-weight:45 920;font-display:swap}
+:root{
+  --bg:#0a0a08;--ink:#f1f1ec;--ink2:#a8a8a0;--ink3:#6e6e66;
+  --g:#ffdc4a;--gh:#ffdc4a;--gd:#1d2130;--b:#4b5bf0;--bt:#6a78ff;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  --line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+  --f:"Pretendard",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --e:cubic-bezier(.16,1,.3,1);--w:1200px;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{overflow-x:hidden;word-break:keep-all;overflow-wrap:break-word;line-height:1.6;letter-spacing:-.01em}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:min(var(--w),100% - 48px);margin-inline:auto}
+:focus-visible{outline:2px solid var(--gh);outline-offset:3px;border-radius:6px}
+
+/* 유리 면: 모든 패널이 같은 재료 */
+.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 50px 90px -50px #000}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 30%);pointer-events:none}
+
+/* 내비 */
+.nav{position:fixed;z-index:50;top:0;left:0;right:0;height:64px;display:flex;align-items:center;background:rgba(10,10,8,.7);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.nav .wrap{display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.03em;margin-right:auto}
+.logo img{width:26px;height:26px}
+.nav nav{display:flex;gap:26px}
+.nav nav a{font-size:14px;color:var(--ink2);text-decoration:none;transition:color .2s}
+.nav nav a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.lang button{font:600 12px var(--f);color:var(--ink2);background:none;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:28px}
+.lang button[aria-pressed=true]{background:var(--ink);color:#0a0a08}
+.soon{display:inline-flex;align-items:center;font:600 12px var(--f);color:var(--bt);border:1px solid rgba(106,120,255,.45);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* 첫 화면 */
+.pin{position:relative}
+.hero{position:sticky;top:0;padding:130px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.4fr);gap:24px;align-items:center}
+.eyebrow{font:500 13px var(--m);color:var(--gh);letter-spacing:.02em;margin-bottom:22px}
+h1{font-size:clamp(40px,4.9vw,68px);line-height:1.12;letter-spacing:-.045em;font-weight:760;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gh)}
+.lead{margin-top:26px;font-size:18px;color:var(--ink2);max-width:30em;text-wrap:pretty}
+.cmd{margin-top:38px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cmd code{font:500 16px var(--m);padding:15px 20px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid var(--line2);color:var(--ink)}
+.cmd code b{color:var(--bt);font-weight:500}
+.sub{margin-top:16px;font-size:14px;color:var(--ink3)}
+
+.stage{position:relative;height:640px;perspective:1800px}
+/* 빛 번짐은 이 한 곳 */
+.stage::before{content:"";position:absolute;left:12%;top:14%;width:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,74,.95),rgba(255,220,74,.32) 50%,transparent 74%);filter:blur(30px);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.7;transform:scale(1.06)}}
+.panel{position:absolute;right:0;top:50px;width:88%;padding:10px;transform:rotateY(-16deg) rotateX(5deg) rotate(1.5deg);transform-origin:right center;border-radius:26px}
+.panel img{border-radius:17px;width:100%;height:auto;border:1px solid var(--line)}
+.panel.back{top:10px;right:-4%;width:80%;opacity:.5;transform:rotateY(-16deg) rotateX(5deg) rotate(1.5deg) translateZ(-120px);filter:saturate(.7)}
+.hero .mk{position:absolute;left:-2%;bottom:24px;width:min(300px,44%);aspect-ratio:1;z-index:3}
+.hero .mk img{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.hero .mk{filter:drop-shadow(0 40px 40px rgba(0,0,0,.55))}
+
+/* 층 쌓기: 세 걸음 표시 */
+.fx-steps{list-style:none;padding:0;margin-top:44px;display:flex;align-items:center;gap:14px;max-width:480px}
+.fx-steps li.s{display:flex;align-items:center;gap:9px;font:560 14px var(--f);letter-spacing:-.02em;color:var(--ink3);white-space:nowrap;transition:color .45s var(--e)}
+.fx-steps .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink3);transition:background .45s var(--e),border-color .45s var(--e),box-shadow .45s var(--e)}
+.fx-steps li.s.on{color:var(--ink)}
+.fx-steps li.s.on .dot{background:var(--g);border-color:var(--g);box-shadow:0 0 12px rgba(255,220,74,.6)}
+.fx-steps li.ln{flex:1;min-width:12px;height:1px;background:var(--line2);position:relative;overflow:hidden}
+.fx-steps li.ln i{position:absolute;inset:0;background:var(--gh);transform-origin:left;transform:scaleX(var(--f,0))}
+
+/* 섹션 공통 */
+section{position:relative;padding:100px 0}
+.k{font:500 13px var(--m);color:var(--gh);margin-bottom:16px}
+h2{font-size:clamp(30px,3.6vw,48px);line-height:1.2;letter-spacing:-.04em;font-weight:720;max-width:17em;text-wrap:balance}
+.sec-p{margin-top:18px;color:var(--ink2);font-size:17px;max-width:44em;text-wrap:balance}
+
+/* 스크롤 이야기: 열리면 한 장의 창이 아홉 장면을 지나감. 고정이 안 되는 곳에서는 세로 목록 */
+.story{padding:0}
+.story .stk{padding:90px 0 30px}
+.story .sc{width:min(960px,100% - 48px);margin:0 auto 76px}
+.story .fig{padding:9px;border-radius:24px;margin:0}
+.story .win{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--line);background:#0a0a08}
+.story .win img{width:100%;height:auto;transform-origin:0 0;will-change:transform}
+.story .cap{margin-top:22px}
+.story .ey{display:flex;align-items:baseline;gap:6px;margin-bottom:12px;font:500 12.5px var(--m);color:var(--gh)}
+.story .ey b{font-weight:600;color:var(--bt)}
+.story .ey i{font-style:normal;color:var(--ink3)}
+.story .ey span{margin-left:10px;font:560 13px var(--f);letter-spacing:-.02em;color:var(--ink2)}
+.story h3{font-size:clamp(22px,2.2vw,28px);line-height:1.28;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.story .b{margin-top:12px;color:var(--ink2);font-size:15.5px;text-wrap:pretty}
+.story .b code{font:500 13px var(--m);color:var(--bt)}
+.facts{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.facts span{font-size:12.5px;color:var(--ink2);border:1px solid rgba(106,120,255,.4);border-radius:999px;padding:3px 11px}
+.facts code,.facts pre{display:block;width:100%;font:500 12px/1.7 var(--m);color:#d6d6cf;background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:10px;padding:9px 12px;word-break:normal;overflow-wrap:normal;white-space:pre-wrap}
+.facts code b{white-space:nowrap}
+.facts pre{font-weight:400;word-break:normal;overflow-wrap:anywhere}
+.facts b{font-weight:500;color:var(--bt)}
+.facts i{font-style:normal;color:var(--ink3)}
+.stp{display:none}
+.story.pinned .stk{position:sticky;top:0;height:100vh;padding:64px 0 0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.story.pinned .stp{display:flex;width:var(--cw);max-width:none;margin:0 0 16px}
+.story.pinned .stack{position:relative;width:var(--cw);height:var(--fh)}
+.story.pinned .sc{position:absolute;inset:0;width:auto;margin:0;visibility:hidden}
+.story.pinned .sc.on,.story.pinned .sc.prev{visibility:visible}
+.story.pinned .sc.on{z-index:3}
+.story.pinned .sc.prev{z-index:2}
+.story.pinned .fig{position:absolute;left:0;top:0;width:var(--fw);backdrop-filter:none;-webkit-backdrop-filter:none}
+.story.pinned .win{aspect-ratio:1440/900}
+.story.pinned .cap{position:absolute;right:0;top:0;bottom:0;width:var(--capw);margin:0;display:flex;flex-direction:column;justify-content:center}
+.story.pinned .ci{opacity:0;transform:translateY(16px);transition:opacity .1s,transform .1s}
+.story.pinned .sc.on .ci{opacity:1;transform:none;transition:opacity .4s .22s,transform .6s var(--e) .22s}
+@media(max-width:620px){
+  .story .stk{padding:70px 0 10px}
+  .story .win{aspect-ratio:calc(var(--w)*1.6/var(--h))}
+  .story .win img{width:calc(100%/var(--w));max-width:none;margin-left:calc(-100%*var(--x)/var(--w));margin-top:calc(-100%*var(--y)/var(--w)/1.6)}
+  .story .sc{margin-bottom:56px}
+}
+
+/* 역할: 유리 없이 선으로만 */
+.roles .cols{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.role{padding:0}
+.rc{height:100%;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .5s var(--e),border-color .3s,box-shadow .5s var(--e)}
+.rc:hover{transform:translateY(-6px);border-color:rgba(255,220,74,.38)}
+.rshot{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line);background:#0a0a08}
+.rshot img{position:absolute;max-width:none;height:auto;width:calc(var(--s)*100%);left:calc(var(--ox)*var(--s)*-100%);top:calc(var(--oy)*var(--s)*-100%);transition:transform .8s var(--e);transform-origin:var(--tx,50%) var(--ty,50%)}
+.rc:hover .rshot img{transform:scale(1.07)}
+.rb{padding:26px 28px 28px;flex:1;display:flex;flex-direction:column}
+.role h3{font-size:21px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.role h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px rgba(255,220,74,.5)}
+.role p{margin-top:10px;color:var(--ink2);font-size:15.5px}
+.role .tags{margin-top:auto;padding-top:20px;display:flex;gap:8px;flex-wrap:wrap}
+.role .tags a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid rgba(106,120,255,.4);border-radius:999px;padding:4px 12px;transition:color .2s,border-color .2s,background .2s}
+.role .tags a:hover{color:var(--ink);border-color:var(--bt);background:rgba(75,91,240,.12)}
+.role .tags a::after{content:" ↓";color:var(--bt)}
+
+/* 역할: 세 칸이 차례로 서고 칩이 하나씩 앉음 */
+.roles .cols.rv{opacity:1;transform:none}
+.role{opacity:0;transform:translateY(20px);transition:opacity .8s var(--e),transform .8s var(--e)}
+.role:nth-child(2){transition-delay:.18s}.role:nth-child(3){transition-delay:.36s}
+.role .tags a{opacity:0;transform:translateY(8px) scale(.94);transition:opacity .5s var(--e),transform .5s var(--e)}
+.cols.in .role,.cols.in .tags a{opacity:1;transform:none}
+.cols.in .role:nth-child(1) .tags a:nth-child(1){transition-delay:.4s}
+.cols.in .role:nth-child(1) .tags a:nth-child(2){transition-delay:.5s}
+.cols.in .role:nth-child(1) .tags a:nth-child(3){transition-delay:.6s}
+.cols.in .role:nth-child(2) .tags a:nth-child(1){transition-delay:.62s}
+.cols.in .role:nth-child(2) .tags a:nth-child(2){transition-delay:.72s}
+.cols.in .role:nth-child(2) .tags a:nth-child(3){transition-delay:.82s}
+.cols.in .role:nth-child(3) .tags a:nth-child(1){transition-delay:.84s}
+.cols.in .role:nth-child(3) .tags a:nth-child(2){transition-delay:.94s}
+
+/* 마지막 */
+.final{padding:60px 0 130px}
+.final .glass{padding:64px 56px 72px;text-align:center;display:grid;justify-items:center;gap:20px;overflow:hidden}
+.final .glass::before{content:"";position:absolute;left:50%;top:-6%;width:62%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,74,.5),rgba(255,220,74,.14) 55%,transparent 75%);filter:blur(34px);pointer-events:none;opacity:var(--gl,1)}
+.endmk{position:relative;will-change:transform;width:min(260px,60vw);aspect-ratio:1;margin-bottom:6px;filter:drop-shadow(0 34px 34px rgba(0,0,0,.55))}
+.endmk img{position:absolute;inset:0;width:100%;height:100%}
+.final h2{max-width:none;position:relative}
+.final .fstory{position:relative;color:var(--ink2);font-size:17px;margin-top:-6px;max-width:44em;text-wrap:balance}
+.endsteps{position:relative;list-style:none;padding:0;display:flex;align-items:center;gap:12px;font:560 14px var(--f);letter-spacing:-.02em;color:var(--ink);margin-top:6px}
+.endsteps li.s{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.endsteps .dot{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px rgba(255,220,74,.55);transition:background .45s var(--e),box-shadow .45s var(--e)}
+.endsteps li.ln{width:34px;height:1px;background:var(--line2)}
+.endsteps.live li.s{color:var(--ink3);transition:color .45s var(--e)}
+.endsteps.live li.s .dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.endsteps.live li.s.on{color:var(--ink)}
+.endsteps.live li.s.on .dot{background:var(--g);box-shadow:0 0 12px rgba(255,220,74,.6)}
+.endsteps li.ln{position:relative;overflow:hidden}
+.endsteps li.ln::after{content:"";position:absolute;inset:0;background:var(--gh);transform-origin:left;transform:scaleX(var(--f,1))}
+.final .cmd{position:relative;margin-top:10px;justify-content:center}
+.copy{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:88px;padding:0 20px;border:0;border-radius:14px;background:var(--g);color:var(--gd);font:700 15px var(--f);letter-spacing:-.02em;cursor:pointer;transition:background .2s,transform .2s var(--e)}
+.copy:hover{background:#f5cd2c}.copy:active{transform:scale(.97)}
+.copy .c2{display:none}.copy.done .c1{display:none}.copy.done .c2{display:inline}
+.final .note{position:relative;font-size:13.5px;color:var(--ink3);margin-top:-2px}
+
+/* 푸터 */
+footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,255,255,.02)}
+.fb{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.2fr;gap:40px 32px}
+.fb .logo{margin:0 0 14px}
+.fb .logo{gap:12px;font-size:22px}
+.fb .logo img.fmk{width:44px;height:44px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.55));animation:fbob 4.5s ease-in-out infinite}
+@keyframes fbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.fb .logo img.fmk{animation:none}}
+.fb p{color:var(--ink2);font-size:14.5px}
+.fb .fname{color:var(--ink3);font-size:13px;margin-top:6px}
+.fb h3{font-size:12.5px;color:var(--ink3);font-weight:600;margin-bottom:12px;letter-spacing:.02em}
+.fb ul{list-style:none;padding:0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)}
+.fb ul a{text-decoration:none}.fb ul a:hover{color:var(--ink)}
+.fbot{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:13.5px;color:var(--ink3)}
+.fbot a{text-decoration:none}.fbot a:hover{color:var(--ink)}
+.fsoc{display:flex;gap:6px;margin-left:auto}
+.fend{color:var(--ink2);font-weight:560;letter-spacing:-.02em}
+.fb li span{display:block;font-size:12.5px;color:var(--ink3)}
+@media(max-width:620px){.fb ul{gap:0}.fb ul a{display:inline-flex;align-items:center;min-height:44px}.fend{width:100%;order:3}}
+.fsoc a{display:grid;place-items:center;width:44px;height:44px;color:var(--ink2)}
+
+/* 등장 */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--e),transform .9s var(--e)}
+.rv.in{opacity:1;transform:none}
+.hero .eyebrow,.hero h1,.hero .lead,.hero .cmd,.hero .sub{animation:up 1s var(--e) both}
+.hero h1{animation-delay:.08s}.hero .lead{animation-delay:.16s}.hero .cmd{animation-delay:.24s}.hero .sub{animation-delay:.3s}
+.hero .panel{animation:slide 1.3s var(--e) .1s both}.hero .panel.back{animation-delay:.25s}
+.hero .mk{animation:up 1.2s var(--e) .35s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes slide{from{opacity:0;translate:60px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.role,.role .tags a{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+@media(max-width:1000px){
+  .nav nav{display:none}
+  .hero{position:relative;padding:110px 0 70px;min-height:0}
+  .fx-steps{margin-top:34px;gap:10px}
+  .fx-steps li.s{font-size:13px;gap:7px}
+  .hero .wrap{grid-template-columns:1fr;gap:50px}
+  .stage{height:auto;aspect-ratio:1/1.02;overflow:clip}
+  .panel{transform-origin:center}
+  .panel{width:96%;top:3%;right:0;transform:rotateY(-8deg) rotateX(3deg);padding:7px}
+  .stage::before{left:-10%;top:4%;width:120%;filter:blur(40px);-webkit-mask-image:linear-gradient(#000 50%,transparent 88%);mask-image:linear-gradient(#000 50%,transparent 88%)}
+  .panel.back{display:none}
+  .hero .mk{width:46%;left:2%;bottom:4%}
+  .roles .cols{grid-template-columns:1fr}
+  .fb{grid-template-columns:1fr 1fr}.fb>div:first-child{grid-column:1/-1}
+  section{padding:80px 0}
+  .final .glass{padding:52px 24px}
+  .cmd code{font-size:14px;padding:13px 16px}
+}
+</style>
+<noscript><style>.rv,.role,.role .tags a{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top"><img src="assets/mark-66.png" width="26" height="26" alt="">Wedge</a>
+  <nav aria-label="주요 메뉴" data-a="nav">
+    <a href="#story" data-t data-en="How it works">진행 방식</a><a href="#roles" data-t data-en="Roles">역할</a><a href="#start" data-t data-en="Start">시작</a>
+  </nav>
+  <div class="lang" role="group" aria-label="언어"><button data-l="ko" aria-pressed="true">KO</button><button data-l="en" aria-pressed="false">EN</button></div>
+</div></header>
+
+<main id="top">
+<div class="pin" id="pin"><section class="hero" id="hero"><div class="wrap">
+  <div>
+    <p class="eyebrow">npm create wedge</p>
+    <h1 data-t data-en="A design workspace<br>your team and <em>AI</em> both read">AI가 바로 읽고 고치는<br>팀의 <em>디자인 작업 웹</em></h1>
+    <p class="lead" data-t data-en="One command sets up tokens, components, screens, flows, a change log and reviews in one place. The code is the source of truth, so AI reads it and edits it directly.">명령 한 줄로 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰를 한곳에 세움. 화면의 정본이 코드라서 AI가 읽고 그대로 고침.</p>
+    <div class="cmd"><code><b>npm create</b> wedge my-design</code><span class="soon" data-t data-en="Coming soon">곧 공개</span></div>
+    <p class="sub" data-t data-en="Install opens with the public release.">설치는 공개와 함께 열림.</p>
+    <ol class="fx-steps" id="fxsteps" aria-label="세 걸음" data-label-en="Three steps">
+      <li class="s on"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln"><i></i></li>
+      <li class="s on"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln"><i></i></li>
+      <li class="s on"><i class="dot"></i><span data-t data-en="Review">리뷰</span></li>
+    </ol>
+  </div>
+  <div class="stage" aria-hidden="false">
+    <div class="glass panel back"><img src="img/ko/tokens.webp" data-shot="tokens" alt="" width="1440" height="900"></div>
+    <div class="glass panel"><img src="img/ko/home.webp" data-shot="home" alt="Wedge 앱 홈 화면. 화면을 고르고 바꿀 내용을 적으면 요청문이 만들어짐" data-alt-en="Wedge app home. Pick a screen, describe the change, and a request is built" width="1440" height="900"></div>
+    <div class="mk" id="mk" role="img" aria-label="Wedge 마크, 노랑 지층이 낀 블록" data-label-en="Wedge mark, a block with yellow strata"><img class="mk-static" src="assets/mark-hero.png" width="1024" height="1024" alt=""></div>
+  </div>
+</div></section></div>
+
+<section class="story" id="story" aria-label="스크롤 이야기" data-label-en="Scroll story"><div class="stk">
+  <ol class="fx-steps stp" id="stsr" aria-hidden="true">
+    <li class="s on"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln"><i></i></li>
+    <li class="s"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln"><i></i></li>
+    <li class="s"><i class="dot"></i><span data-t data-en="Review">리뷰</span></li>
+  </ol>
+  <div class="stack" id="stack">
+  <article class="sc" data-g="0" data-z="0.17,0.08,0.6,0.82" style="--x:0.17;--y:0.08;--w:0.6;--h:0.82">
+    <figure class="fig glass"><div class="win"><img src="img/ko/tokens.webp" data-shot="tokens" alt="토큰 화면. 다이얼과 색 값" data-alt-en="Tokens screen with dials and color values" width="1440" height="900"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>01</b><i>/ 09</i><span data-t data-en="Build">세우기</span></p>
+      <h3 data-t data-en="Measure a reference URL into 75 tokens">참고 주소를 재서 토큰 75개로</h3><p class="b" data-t data-en="Give a site you like. Wedge measures its colors, spacing and type and writes them into the dials. Turn a dial and the whole app follows.">마음에 드는 사이트 주소를 주면 색, 간격, 글자 크기를 실측해 다이얼 값으로 기록. 다이얼을 바꾸면 앱 전체가 함께 바뀜.</p>
+      <div class="facts"><code>pnpm measure <b>https://example.com</b> --write</code><code>npm create wedge my-design --from <b>https://example.com</b></code></div></div></div>
+  </article>
+  <article class="sc" data-g="0" data-z="0.18,0.16,0.56,0.6" style="--x:0.18;--y:0.16;--w:0.56;--h:0.6">
+    <figure class="fig glass"><div class="win"><img src="img/ko/components.webp" data-shot="components" alt="컴포넌트 화면. 12종 견본" data-alt-en="Components screen with 12 samples" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>02</b><i>/ 09</i><span data-t data-en="Build">세우기</span></p>
+      <h3 data-t data-en="12 components, shown by state">컴포넌트 12종, 상태별 견본</h3><p class="b" data-t data-en="From buttons to tables, the 12 basics are shown by state. Screens only combine these.">버튼부터 표까지 기본 12종을 상태별로 확인. 화면은 이 컴포넌트만 조합.</p>
+      <div class="facts"><span data-t data-en="12 kinds">12종</span><span data-t data-en="Samples by state">상태별 견본</span><span data-t data-en="Linked to the dials">다이얼과 연동</span></div></div></div>
+  </article>
+  <article class="sc" data-g="0" data-z="0.32,0.08,0.68,0.85" style="--x:0.32;--y:0.08;--w:0.68;--h:0.85">
+    <figure class="fig glass"><div class="win"><img src="img/ko/screens.webp" data-shot="screens" alt="화면 보기. 폰 틀 안의 예시 화면" data-alt-en="Screens view with an example inside a phone frame" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>03</b><i>/ 09</i><span data-t data-en="Build">세우기</span></p>
+      <h3 data-t data-en="Screens in phone and desktop frames">폰과 PC 틀로 보는 화면</h3><p class="b" data-t data-en="One file in <code class=&quot;i&quot;>src/screens</code> is one screen. The code is the source, so AI edits exactly what it reads."><code class="i">src/screens</code>의 파일 하나가 화면 하나. 정본이 코드라서 AI가 읽은 그대로 고침.</p>
+      <div class="facts"><span>src/screens/*.tsx</span><span data-t data-en="Phone 390">폰 390</span><span data-t data-en="Desktop 1440">PC 1440</span></div></div></div>
+  </article>
+  <article class="sc" data-g="0" data-z="0.34,0.2,0.5,0.35" style="--x:0.34;--y:0.2;--w:0.5;--h:0.35">
+    <figure class="fig glass"><div class="win"><img src="img/ko/flows.webp" data-shot="flows" alt="흐름도. 화면 셋과 이동 경로" data-alt-en="Flow chart with three screens and their paths" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>04</b><i>/ 09</i><span data-t data-en="Build">세우기</span></p>
+      <h3 data-t data-en="Moves between screens, as lines">화면 사이의 이동을 선으로</h3><p class="b" data-t data-en="The flow chart is drawn from the next-screen values written in each screen file. Nothing to draw by hand.">화면 파일에 적은 다음 화면 값에서 흐름도를 그림. 따로 그릴 필요 없음.</p>
+      <div class="facts"><span>meta.next</span></div></div></div>
+  </article>
+  <article class="sc" data-g="1" data-z="0.17,0.15,0.78,0.55" style="--x:0.17;--y:0.15;--w:0.78;--h:0.55">
+    <figure class="fig glass"><div class="win"><img src="img/ko/home.webp" data-shot="home" alt="홈 화면. 화면을 고르고 바꿀 내용을 적으면 요청문이 만들어짐" data-alt-en="Home. Pick a screen, describe the change, and a request is built" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>05</b><i>/ 09</i><span data-t data-en="Hand over">맡기기</span></p>
+      <h3 data-t data-en="Hand it over in one request">요청문 한 줄로 맡기기</h3><p class="b" data-t data-en="Pick a screen and describe the change. You get a request with the files to read, the rules to keep and the finish line.">화면을 고르고 바꿀 내용을 적으면, 읽을 파일과 지킬 규칙, 끝 조건이 붙은 요청문 완성.</p>
+      <div class="facts"><pre data-t data-en="<i>Screen file:</i> src/screens/example.tsx
+<i>Read:</i> DESIGN.md, llms.txt
+<i>Keep:</i> <b>tokens only</b>"><i>화면 파일:</i> src/screens/example.tsx
+<i>읽을 것:</i> DESIGN.md, llms.txt
+<i>지킬 것:</i> <b>토큰만 사용</b></pre></div></div></div>
+  </article>
+  <article class="sc" data-g="1" data-z="0.35,0.25,0.5,0.55" style="--x:0.35;--y:0.25;--w:0.5;--h:0.55">
+    <figure class="fig glass"><div class="win"><img src="img/ko/rules.webp" data-shot="rules" alt="규칙 화면. 린트와 말투 검사 결과 0" data-alt-en="Rules screen showing lint and tone checks at 0" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>06</b><i>/ 09</i><span data-t data-en="Hand over">맡기기</span></p>
+      <h3 data-t data-en="The checks keep the rules">지킬 것은 검사가 확인</h3><p class="b" data-t data-en="A raw value fails ds-lint, and mixed Korean tone fails the tone check. shots captures at phone 390 and desktop 1440 and checks overflow, 44px targets and contrast.">토큰 밖의 값은 ds-lint, 한국어 말투는 tone 검사에서 걸림. shots 는 폰 390, PC 1440 캡처로 넘침, 44px 터치 크기, 대비를 확인.</p>
+      <div class="facts"><span>ds-lint</span><span>pnpm tone</span><span>pnpm shots</span></div></div></div>
+  </article>
+  <article class="sc" data-g="2" data-z="0.17,0.07,0.82,0.75" style="--x:0.17;--y:0.07;--w:0.82;--h:0.75">
+    <figure class="fig glass"><div class="win"><img src="img/ko/review.webp" data-shot="review" alt="리뷰 화면. 화면 위 핀과 댓글 목록" data-alt-en="Review screen with pins on a screen and a comment list" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>07</b><i>/ 09</i><span data-t data-en="Review">리뷰</span></p>
+      <h3 data-t data-en="Review left right on the screen">화면 위에 남기는 리뷰</h3><p class="b" data-t data-en="Click the screen to drop a pin and save a comment. Comments are files in the repo, so there is no server, and open reviews go into the next request.">화면 위를 눌러 핀을 놓고 댓글 저장. 댓글은 레포의 파일이라 띄울 서버가 없고, 열린 리뷰는 다음 요청문에 들어감.</p>
+      <div class="facts"><span>reviews/*.json</span></div></div></div>
+  </article>
+  <article class="sc" data-g="2" data-z="0.18,0.07,0.8,0.6" style="--x:0.18;--y:0.07;--w:0.8;--h:0.6">
+    <figure class="fig glass"><div class="win"><img src="img/ko/changes.webp" data-shot="changes" alt="변경 기록 화면. 날짜별 커밋" data-alt-en="Change log screen with commits by date" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>08</b><i>/ 09</i><span data-t data-en="Review">리뷰</span></p>
+      <h3 data-t data-en="A change log read from commits">커밋에서 읽는 변경 기록</h3><p class="b" data-t data-en="What changed and why is read from commits. Designers and PMs check it without opening code.">무엇을 왜 바꿨는지 커밋에서 읽어 모음. 디자이너와 PM도 코드를 열지 않고 확인.</p>
+      <div class="facts"><span>git log</span></div></div></div>
+  </article>
+  <article class="sc" data-g="2" data-z="0.18,0.12,0.64,0.8" style="--x:0.18;--y:0.12;--w:0.64;--h:0.8">
+    <figure class="fig glass"><div class="win"><img src="img/ko/figma.webp" data-shot="figma" alt="피그마 화면. 변수 내보내기 단계" data-alt-en="Figma screen showing the export step" width="1440" height="900" loading="lazy" decoding="async"></div></figure>
+    <div class="cap"><div class="ci"><p class="ey"><b>09</b><i>/ 09</i><span data-t data-en="Review">리뷰</span></p>
+      <h3 data-t data-en="Out to Figma, edit, and back">피그마로 내보내고, 고쳐서, 되돌림</h3><p class="b" data-t data-en="Change just one brand color or radius in Figma and it comes back on read. The 12 components also go in as captures.">브랜드 색이나 반경 하나만 고쳐도 다시 읽을 때 그대로 돌아옴. 컴포넌트 12종도 캡처로 피그마에 들어감.</p>
+      <div class="facts"><code>pnpm figma push</code><code>pnpm figma pull</code></div></div></div>
+  </article>
+  </div>
+</div></section>
+
+<section class="roles" id="roles"><div class="wrap">
+  <h2 class="rv" data-t data-en="One screen, three ways to use it">한 화면을 세 역할이 각자 쓰는 방식</h2>
+  <div class="cols rv">
+    <div class="role"><div class="rc glass"><div class="rshot" style="--s:1.35;--ox:.28;--oy:.2"><img src="img/ko/screens.webp" data-shot="screens" alt="화면 목록, 폰과 PC 틀" data-alt-en="Screen list in phone and desktop frames" width="1440" height="900" loading="lazy" decoding="async"></div><div class="rb"><h3>PM</h3><p data-t data-en="Skim finished screens in phone and desktop frames, and leave a review.">만들어진 화면을 폰과 PC 틀로 훑어보고 리뷰 남기기.</p><div class="tags"><a href="#story" data-sc="2" data-t data-en="Screens">화면</a><a href="#story" data-sc="3" data-t data-en="Flows">흐름도</a><a href="#story" data-sc="6" data-t data-en="Review">리뷰</a></div></div></div></div>
+    <div class="role"><div class="rc glass"><div class="rshot" style="--s:1.4;--ox:.18;--oy:.12"><img src="img/ko/components.webp" data-shot="components" alt="컴포넌트 상태별 견본" data-alt-en="Component state samples" width="1440" height="900" loading="lazy" decoding="async"></div><div class="rb"><h3 data-t data-en="Designer">디자이너</h3><p data-t data-en="Check token values and component states, and adjust the sample.">토큰 값 확인, 컴포넌트 상태별 견본 조정.</p><div class="tags"><a href="#story" data-sc="0" data-t data-en="Tokens">토큰</a><a href="#story" data-sc="1" data-t data-en="Components">컴포넌트</a><a href="#story" data-sc="8" data-t data-en="Figma">피그마</a></div></div></div></div>
+    <div class="role"><div class="rc glass"><div class="rshot" style="--s:2;--ox:.48;--oy:.12"><img src="img/ko/home.webp" data-shot="home" alt="요청문 만들기 화면" data-alt-en="Request builder screen" width="1440" height="900" loading="lazy" decoding="async"></div><div class="rb"><h3 data-t data-en="Developer">개발자</h3><p data-t data-en="Check the rules to keep, and copy the request for AI.">지킬 규칙 확인, AI에게 보낼 요청문 복사.</p><div class="tags"><a href="#story" data-sc="5" data-t data-en="Rules">규칙</a><a href="#story" data-sc="4" data-t data-en="Build a request">요청문 만들기</a></div></div></div></div>
+  </div>
+</div></section>
+
+<section class="final" id="start"><div class="wrap"><div class="glass">
+  <div class="endmk" id="endmk" aria-hidden="true"><img class="endmk-static" src="assets/mark-hero.png" width="1024" height="1024" alt=""></div>
+  <h2 data-t data-en="Start with one line">한 줄로 시작</h2>
+  <p class="fstory" data-t data-en="Potters wedge the clay before they shape it. Set tokens and rules before screens.">빚기 전에 흙부터 고르듯, 화면 전에 토큰과 규칙부터.</p>
+  <ol class="endsteps" aria-label="세 걸음" data-label-en="Three steps"><li class="s"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Review">리뷰</span></li></ol>
+  <div class="cmd"><code id="endcmd"><b>npm create</b> wedge my-design</code><button class="copy" id="copy" type="button" aria-live="polite"><span class="c1" data-t data-en="Copy">복사</span><span class="c2" data-t data-en="Copied">복사됨</span></button><span class="soon" data-t data-en="Coming soon">곧 공개</span></div>
+  <p class="note" data-t data-en="Opens to the public soon. Install is available then.">설치는 공개와 함께 열림.</p>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fb">
+    <div><a class="logo" href="#top"><img class="fmk" src="assets/mark-66.png" srcset="assets/mark-66.png 1x,assets/mark-132.png 2x" width="44" height="44" alt="">Wedge</a><p data-t data-en="A design workspace that AI reads and edits">AI가 읽고 고치는 팀의 디자인 작업 웹</p><p class="fname" data-t data-en="Wedge: the first step in pottery, kneading clay smooth before shaping it.">웨지(wedge), 흙을 빚기 전에 반죽해 고르는 첫 단계.</p></div>
+    <nav aria-label="제품" data-label-en="Product"><h3 data-t data-en="Product">제품</h3><ul><li><a href="#story" data-t data-en="How it works">진행 방식</a></li><li><a href="#roles" data-t data-en="Roles">역할</a></li><li><a href="#start" data-t data-en="Start">시작</a></li></ul></nav>
+    <nav aria-label="둘러보기" data-label-en="Explore"><h3 data-t data-en="Explore">둘러보기</h3><ul><li><a href="https://brainchild.studio" target="_blank" rel="noopener noreferrer">BrainChild Studio ↗</a></li><li><a href="https://kiln.brainchild.studio" target="_blank" rel="noopener noreferrer">Kiln ↗</a></li><li><a href="https://pinch.brainchild.studio" target="_blank" rel="noopener noreferrer">Pinch ↗</a></li></ul></nav>
+    <div><h3 data-t data-en="Made by">만든 곳</h3><ul><li>BrainChild</li><li><span data-t data-en="Contact">문의</span><a href="mailto:hello@brainchild.works">hello@brainchild.works</a></li></ul></div>
+  </div>
+  <div class="fbot"><span>© 2026 BrainChild · <a href="https://brainchild.works" target="_blank" rel="noopener noreferrer">Brainchild Works ↗</a></span>
+    <span class="fsoc"><a href="https://www.instagram.com/brainchild.works_official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.threads.com/@brainchild.works_official" target="_blank" rel="noopener noreferrer" aria-label="Threads"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16.5 11.2c-.4-2.6-2.1-3.9-4.4-3.9-2.6 0-4.3 1.9-4.3 4.7 0 3 1.9 4.9 4.6 4.9 2.4 0 4-1.4 4-3.4 0-1.9-1.6-3-3.7-3-1.9 0-3 .9-3 2.1 0 1.1.9 1.8 2.1 1.8 1.7 0 2.8-1.5 2.7-4.4"/><path d="M19.5 8.5C18.3 5 15.6 3 12 3 6.8 3 3.5 6.8 3.5 12S6.8 21 12 21c3.6 0 6.3-1.8 7.4-5"/></svg></a></span>
+  <span class="fend" data-t data-en="Build. Hand over. Review.">세우기, 맡기기, 리뷰</span>
+  </div></div></footer>
+
+<script>
+(()=>{
+const root=document.documentElement;let lang=root.dataset.boot==='en'?'en':'ko';
+const shotSrc=n=>'img/'+lang+'/'+n+'.webp';
+const TT=[...document.querySelectorAll('[data-t]')];TT.forEach(e=>e.dataset.ko=e.innerHTML);
+document.querySelectorAll('[data-label-en]').forEach(e=>e.dataset.labelKo=e.getAttribute('aria-label'));
+const alts=[...document.querySelectorAll('[data-alt-en]')];alts.forEach(e=>e.dataset.altKo=e.alt);
+let ready=false;
+function apply(){
+  const o=lang==='ko'?0:1;root.lang=lang;
+  document.title=o?"Wedge | A design workspace your team and AI both read":"Wedge | AI가 바로 읽고 고치는 팀의 디자인 작업 웹";
+  TT.forEach(e=>{e.innerHTML=o?e.dataset.en:e.dataset.ko});
+  alts.forEach(e=>{e.alt=o?e.dataset.altEn:e.dataset.altKo});
+  document.querySelectorAll('[data-shot]').forEach(e=>{e.src=shotSrc(e.dataset.shot)});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
+  document.querySelectorAll('.endsteps,footer nav').forEach(e=>e.setAttribute('aria-label',o?e.dataset.labelEn:e.dataset.labelKo));
+  try{fxLabel();layout();storyLabel()}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('wedge-lang',lang)}catch(e){}apply()}));
+apply();
+
+/* 층 쌓기: 스크롤 진행도 p(0..1)만 읽음. 가만히 두면 멈춤 */
+/* 블록 그림과 조각 좌표(그림 1024 기준). 새 그림으로 바꿀 땐 src 와 poly 만 고침.
+   조각은 아래에서 위 순서. 각 poly 는 [x,y] 점들, 위 조각이 아래 조각을 3px 덮음 */
+const MARK={src:'assets/mark-hero.png',size:1024,pieces:[
+  {k:'base',poly:[[0,796],[555,558],[1024,549],[1024,1024],[0,1024]],a:0,b:.22},
+  {k:'dark',poly:[[0,734],[555,493],[1024,485],[1024,552],[555,561],[0,799]],a:.18,b:.40},
+  {k:'mid',poly:[[0,645],[555,384],[1024,392],[1024,488],[555,496],[0,737]],a:.36,b:.58},
+  {k:'light',poly:[[0,511],[555,208],[1024,238],[1024,395],[555,387],[0,648]],a:.54,b:.76},
+  {k:'top',poly:[[0,0],[1024,0],[1024,236],[555,211],[0,514]],a:.72,b:.98,big:1}]};
+/* 처음 보이는 빈 틀(윤곽선). 바깥 실루엣과 앞면·옆면 모서리, 층 경계 네 줄. 그림이 바뀌면 같이 고침 */
+MARK.outline={sil:'M65 165Q65 136 108 129L505 80Q550 74 556 84L915 117Q955 120 955 160L955 835Q955 885 905 898L580 939Q556 944 530 942L130 884Q65 868 65 826Z',ridge:'M556 86L556 942',
+  seams:[[[65,474],[555,208],[955,230]],[[65,614],[555,384],[955,391]],[[65,709],[555,493],[955,489]],[[65,768],[555,562],[955,551]]]};
+const pin=document.getElementById('pin'),hero=document.getElementById('hero'),mkEl=document.getElementById('mk'),
+  fxsvg=mkEl,fxEls=[...document.querySelectorAll('#fxsteps li.s')],fxLn=[...document.querySelectorAll('#fxsteps li.ln i')];
+mkEl.querySelectorAll('.mk-static').forEach(e=>e.remove());
+const cl=x=>Math.min(1,Math.max(0,x));
+/* 조각 쌓기: 첫 화면과 마지막 칸이 같이 씀. box 안에 흑백 유령과 조각 다섯을 깔고, 진행도 p(0..1)를 받는 함수를 돌려줌 */
+function buildMark(box){
+  const PC=MARK.pieces.map(c=>{
+    const im=new Image();im.src=MARK.src;im.alt='';im.draggable=false;im.decoding='async';
+    const S=MARK.size,pc=n=>(n/S*100).toFixed(2)+'%';
+    im.style.clipPath='polygon('+c.poly.map(q=>pc(q[0])+' '+pc(q[1])).join(',')+')';
+    const ys=c.poly.map(q=>q[1]);im.style.transformOrigin='50% '+pc(Math.max(...ys));
+    box.appendChild(im);return {k:c.k,a:c.a,b:c.b,big:c.big,el:im};
+  });
+  const g=new Image();g.src=MARK.src;g.alt='';g.draggable=false;g.setAttribute('aria-hidden','true');
+  g.style.cssText='filter:grayscale(1) brightness(.55);opacity:.1;pointer-events:none';
+  box.insertBefore(g,box.firstChild);
+  return p=>PC.forEach(c=>{
+    const t=cl((p-c.a)/(c.b-c.a)),L=.78;
+    if(t>=1){c.el.style.transform='';c.el.style.opacity='';return}
+    if(t<=0){c.el.style.opacity='0';c.el.style.transform='translate(-110px,-300px)';return}
+    let x=0,y=0,r=0,sx=1,sy=1;
+    if(t<L){const f=1-(t/L)**2;x=-110*f;y=-300*f;r=-5*f}
+    else{const q=Math.sin(Math.PI*(t-L)/(1-L))*(c.big?.1:.07);sy=1-q;sx=1+q*.5}
+    c.el.style.opacity=String(Math.min(1,t*6));
+    c.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+r.toFixed(2)+'deg) scale('+sx.toFixed(3)+','+sy.toFixed(3)+')';
+  });
+}
+const heroMark=buildMark(mkEl);
+function paint(p){
+  heroMark(p);
+  const th=[.40,.58,.76];
+  fxEls.forEach((e,i)=>e.classList.toggle('on',p>=th[i]));
+  fxLn.forEach((e,i)=>e.style.setProperty('--f',cl((p-th[i])/.18).toFixed(3)));
+}
+const RUN=380,mq=matchMedia('(max-width:1000px)'),rm=matchMedia('(prefers-reduced-motion:reduce)');
+let tick=false;
+function layout(){
+  if(mq.matches){pin.style.height='';hero.style.top=''}
+  else{const h=hero.offsetHeight;pin.style.height=(h+RUN)+'px';hero.style.top=Math.min(0,innerHeight-h)+'px'}
+}
+function prog(){
+  if(rm.matches)return 1;
+  if(mq.matches){const r=mkEl.getBoundingClientRect();return cl((innerHeight*.78-r.top)/(innerHeight*.6))}
+  return cl(-pin.getBoundingClientRect().top/RUN);
+}
+function upd(){tick=false;paint(prog())}
+function req(){if(!tick){tick=true;requestAnimationFrame(upd)}}
+addEventListener('scroll',req,{passive:true});
+addEventListener('resize',()=>{layout();req()});
+rm.addEventListener&&rm.addEventListener('change',()=>{layout();req()});
+document.fonts&&document.fonts.ready.then(()=>{layout();req()});
+layout();upd();
+function fxLabel(){fxsvg.setAttribute('aria-label',lang==='en'?fxsvg.dataset.labelEn:fxsvg.dataset.labelKo);const o=document.getElementById('fxsteps');o.setAttribute('aria-label',lang==='en'?o.dataset.labelEn:o.dataset.labelKo)}
+ready=true;
+/* 스크롤 이야기: 스크롤 위치만 읽음. 가만히 두면 멈춤. 장면이 바뀔 때 새 캡처가 층 기울기(-0.47) 선으로 잘려 들어옴 */
+const stEl=document.getElementById('story'),stack=document.getElementById('stack'),
+  SC=[...stEl.querySelectorAll('.sc')],stLi=[...document.querySelectorAll('#stsr li.s')],stLn=[...document.querySelectorAll('#stsr li.ln i')],
+  ZM=SC.map(e=>e.dataset.z.split(',').map(Number)),GS=[0,4,6],GC=[4,2,3],
+  pq=matchMedia('(min-width:961px) and (min-height:680px)'),SPAN=.7;
+let pinned=false,curS=-1,wipeA=null,tk2=false;
+function storyLabel(){stEl.setAttribute('aria-label',lang==='en'?stEl.dataset.labelEn:'스크롤 이야기')}
+function sizeStory(){
+  pinned=pq.matches&&!rm.matches;
+  stEl.classList.toggle('pinned',pinned);
+  SC.forEach(s=>{const im=s.querySelector('img');if(pinned)im.loading='eager';im.style.transform=''});
+  if(!pinned){stEl.style.height='';['--cw','--fw','--fh','--capw'].forEach(v=>stEl.style.removeProperty(v));SC.forEach(s=>s.classList.remove('on','prev'));curS=-1;return}
+  const vw=innerWidth,vh=innerHeight;
+  let cw=Math.min(1320,vw-64);const capw=Math.max(260,Math.min(320,cw*.24)),gap=cw*.03;
+  let fw=cw-capw-gap;const mx=(vh-178)*1.6+18;if(fw>mx){fw=mx;cw=fw+capw+gap}
+  stEl.style.setProperty('--cw',cw.toFixed(0)+'px');stEl.style.setProperty('--fw',fw.toFixed(0)+'px');
+  stEl.style.setProperty('--capw',capw.toFixed(0)+'px');stEl.style.setProperty('--fh',(((fw-18)/1.6)+18).toFixed(0)+'px');
+  stEl.style.height=(vh+SC.length*vh*SPAN).toFixed(0)+'px';
+}
+function setScene(i){
+  if(i===curS)return;
+  const old=curS;curS=i;
+  wipeA&&wipeA.cancel();wipeA=null;SC.forEach(s=>s.classList.remove('prev'));
+  if(old>=0)SC[old].classList.add('prev');
+  SC[i].classList.add('on');SC.forEach((s,j)=>{if(j!==i)s.classList.remove('on')});
+  if(old<0)return;
+  const f=SC[i].querySelector('.fig'),k=100/(.47*1.6);
+  wipeA=f.animate([{clipPath:'polygon(0 0,0% 0,'+(-k)+'% 100%,0 100%)'},{clipPath:'polygon(0 0,'+(100+k)+'% 0,100% 100%,0 100%)'}],{duration:400,easing:'cubic-bezier(.3,.7,.2,1)'});
+  const a=wipeA;a.onfinish=()=>{if(wipeA===a){wipeA=null;SC[old].classList.remove('prev')}};
+}
+function storyUpd(){
+  tk2=false;if(!pinned)return;
+  const vh=innerHeight,tot=SC.length*vh*SPAN,y=-stEl.getBoundingClientRect().top;
+  const q=cl(y/tot)*SC.length,i=Math.min(SC.length-1,Math.floor(q)),l=q-i;
+  setScene(i);
+  const [x,yy,w,h]=ZM[i],S=Math.min(1.35,1/Math.max(w,h)),e=cl(l/.7),ee=e*e*(3-2*e),s=1+(S-1)*ee;
+  const cx=.5+(x+w/2-.5)*ee,cy=.5+(yy+h/2-.5)*ee;
+  const tx=Math.max(1-s,Math.min(0,.5-cx*s))*100,ty=Math.max(1-s,Math.min(0,.5-cy*s))*100;
+  SC[i].querySelector('img').style.transform='translate('+tx.toFixed(2)+'%,'+ty.toFixed(2)+'%) scale('+s.toFixed(3)+')';
+  const g=+SC[i].dataset.g;
+  stLi.forEach((e2,j)=>e2.classList.toggle('on',j<=g));
+  stLn.forEach((e2,j)=>e2.style.setProperty('--f',(g>j?1:g===j?cl((i-GS[j]+l)/GC[j]):0).toFixed(3)));
+}
+function sreq(){if(!tk2){tk2=true;requestAnimationFrame(storyUpd)}}
+addEventListener('scroll',sreq,{passive:true});
+addEventListener('resize',()=>{sizeStory();sreq()});
+pq.addEventListener&&pq.addEventListener('change',()=>{sizeStory();sreq()});
+rm.addEventListener&&rm.addEventListener('change',()=>{sizeStory();sreq()});
+document.fonts&&document.fonts.ready.then(()=>{sizeStory();sreq()});
+sizeStory();storyUpd();storyLabel();
+
+/* 역할 칩: 이야기 장면 위치로 이동 */
+document.querySelectorAll('.role .tags a').forEach(a=>a.addEventListener('click',e=>{
+  const n=+a.dataset.sc;if(isNaN(n)||!SC[n])return;e.preventDefault();
+  const top=stEl.getBoundingClientRect().top+scrollY;
+  const y=pinned?top+(n+.5)*innerHeight*SPAN:SC[n].getBoundingClientRect().top+scrollY-84;
+  scrollTo({top:Math.round(y),behavior:rm.matches?'auto':'smooth'})}));
+
+/* 마지막 칸: 첫 화면과 같은 조각 쌓기를 스크롤 진행도에 묶음. 쌓인 만큼 빛이 밝아지고 블록이 살짝 돌아 들어옴 */
+(()=>{const box=document.getElementById('endmk');if(!box)return;
+  box.querySelectorAll('.endmk-static').forEach(e=>e.remove());
+  const endMark=buildMark(box),card=box.closest('.glass'),stp=document.querySelector('.endsteps'),
+    sLi=[...stp.querySelectorAll('li.s')],sLn=stp.querySelectorAll('li.ln');
+  stp.classList.add('live');
+  let et=false;
+  function endUpd(){et=false;
+    let p=1;
+    if(!rm.matches){const r=card.getBoundingClientRect(),vh=innerHeight,p0=vh*.8,p1=(vh-r.height)/2;p=cl((p0-r.top)/Math.max(1,p0-Math.max(p1,vh*.05)))}
+    endMark(p);
+    box.style.transform=p>=1?'':'perspective(900px) rotateY('+(-8*(1-p)).toFixed(2)+'deg)';
+    card.style.setProperty('--gl',(.12+.88*p).toFixed(3));
+    const th=[.40,.58,.76];
+    sLi.forEach((e,i)=>e.classList.toggle('on',p>=th[i]));
+    sLn.forEach((e,i)=>e.style.setProperty('--f',cl((p-th[i])/.18).toFixed(3)))}
+  const ereq=()=>{if(!et){et=true;requestAnimationFrame(endUpd)}};
+  addEventListener('scroll',ereq,{passive:true});addEventListener('resize',ereq);endUpd();
+  const b=document.getElementById('copy'),t='npm create wedge my-design';let tm=0;
+  b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
+    b.classList.add('done');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('done'),1800)});
+})();
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+})();
+</script>
+</body>
+</html>
