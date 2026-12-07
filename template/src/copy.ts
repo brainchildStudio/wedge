@@ -2,6 +2,7 @@ import config from "../studio.config.json";
 
 const ko = {
   nav: { home: "홈", tokens: "토큰", components: "컴포넌트", screens: "화면", rules: "규칙" },
+  shell: { menu: "메뉴 열기", close: "메뉴 닫기", search: "검색", searchSoon: "준비 중", theme: "어둡게", navLabel: "주요 메뉴" },
   home: {
     title: "AI 에게 맡기기",
     lead: "화면을 고르고 바꿀 내용을 적으면, 에이전트가 바로 고칠 수 있는 요청문 생성",
@@ -10,10 +11,24 @@ const ko = {
     askPlaceholder: "예: 버튼을 아래쪽에 고정",
     preview: "요청문 미리보기",
     copy: "요청문 복사",
-    soon: "준비 중",
+    copied: "복사됨",
+    copyFail: "복사 실패, 직접 선택해 복사",
     noScreen: "화면 없음",
     template: (file: string, ask: string) =>
       `화면 파일: ${file}\n읽을 것: DESIGN.md, llms.txt, src/tokens.css\n요청: ${ask || "(바꿀 내용을 적어 주세요)"}\n지킬 것: 색·간격·글자 크기는 토큰만 사용`,
+    stats: {
+      title: "지금 상태",
+      screens: { label: "화면", note: "src/screens 의 파일" },
+      tokens: { label: "토큰", note: "색 · 간격 · 글자 · 반경" },
+      components: { label: "컴포넌트", note: "기본 견본이 있는 것" },
+      rules: { label: "규칙", note: "AI 와 팀이 함께 지킴" },
+    },
+    roles: {
+      title: "역할별 시작점",
+      pm: { role: "PM", desc: "만들어진 화면을 폰과 PC 틀로 훑어보기" },
+      designer: { role: "디자이너", desc: "토큰 값 확인, 컴포넌트 상태별 견본 조정" },
+      dev: { role: "개발자", desc: "지킬 규칙 확인, 요청문 복사", ask: "요청문 만들기" },
+    },
   },
   tokens: {
     title: "토큰",
@@ -117,6 +132,7 @@ const ko = {
 
 const en: typeof ko = {
   nav: { home: "Home", tokens: "Tokens", components: "Components", screens: "Screens", rules: "Rules" },
+  shell: { menu: "Open menu", close: "Close menu", search: "Search", searchSoon: "Coming soon", theme: "Dark", navLabel: "Main menu" },
   home: {
     title: "Hand it to the AI",
     lead: "Pick a screen and describe the change to get a request an agent can act on right away",
@@ -125,10 +141,24 @@ const en: typeof ko = {
     askPlaceholder: "e.g. Pin the button to the bottom",
     preview: "Request preview",
     copy: "Copy request",
-    soon: "Coming soon",
+    copied: "Copied",
+    copyFail: "Copy failed, select and copy by hand",
     noScreen: "No screens",
     template: (file, ask) =>
       `Screen file: ${file}\nRead: DESIGN.md, llms.txt, src/tokens.css\nRequest: ${ask || "(describe the change)"}\nRules: use tokens only for color, spacing and type size`,
+    stats: {
+      title: "Status",
+      screens: { label: "Screens", note: "Files in src/screens" },
+      tokens: { label: "Tokens", note: "Color, spacing, type, radius" },
+      components: { label: "Components", note: "With state samples" },
+      rules: { label: "Rules", note: "Shared by the team and the AI" },
+    },
+    roles: {
+      title: "Start by role",
+      pm: { role: "PM", desc: "Skim the screens in phone and PC frames" },
+      designer: { role: "Designer", desc: "Check token values, tune component state samples" },
+      dev: { role: "Developer", desc: "Read the rules, copy the request", ask: "Write a request" },
+    },
   },
   tokens: {
     title: "Tokens",

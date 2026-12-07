@@ -1,0 +1,18 @@
+import type { ReactNode } from "react";
+
+export type NavKey = "home" | "tokens" | "components" | "screens" | "rules";
+
+const Icon = ({ children }: { children: ReactNode }) => (
+  <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+// 메뉴가 늘어나면 이 배열에 한 줄 추가 (페이지는 App.tsx 의 pages 에도 등록)
+export const nav: { key: NavKey; icon: ReactNode }[] = [
+  { key: "home", icon: <Icon><path d="M4 11l8-7 8 7" /><path d="M6 10v9h4v-5h4v5h4v-9" /></Icon> },
+  { key: "tokens", icon: <Icon><circle cx="12" cy="12" r="8" /><circle cx="9" cy="10" r="1" /><circle cx="14" cy="9" r="1" /><circle cx="15" cy="14" r="1" /></Icon> },
+  { key: "components", icon: <Icon><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></Icon> },
+  { key: "screens", icon: <Icon><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></Icon> },
+  { key: "rules", icon: <Icon><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></Icon> },
+];

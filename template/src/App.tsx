@@ -1,42 +1,92 @@
 import { useEffect, useState } from "react";
 import { studioName, t } from "./copy";
+import { Input, Switch } from "./components";
+import { nav, type NavKey } from "./nav";
 import Home from "./pages/Home";
 import Tokens from "./pages/Tokens";
 import Components from "./pages/Components";
 import Screens from "./pages/Screens";
 import Rules from "./pages/Rules";
 
-const pages = { home: Home, tokens: Tokens, components: Components, screens: Screens, rules: Rules };
-type Key = keyof typeof pages;
+const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, rules: Rules };
 
-const current = (): Key => {
-  const k = location.hash.slice(2) as Key;
+const current = (): NavKey => {
+  const k = location.hash.slice(2) as NavKey;
   return k in pages ? k : "home";
 };
 
+const initialDark = () => {
+  const saved = localStorage.getItem("theme");
+  return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
 export default function App() {
-  const [key, setKey] = useState<Key>(current);
+  const [key, setKey] = useState<NavKey>(current);
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(initialDark);
+
   useEffect(() => {
-    const on = () => setKey(current());
+    const on = () => {
+      setKey(current());
+      setOpen(false);
+    };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
+
   const Page = pages[key];
   return (
     <div className="shell">
-      <header className="top">
-        <a className="brand" href="#/">{studioName}</a>
-        <nav>
-          {(Object.keys(pages) as Key[]).map((k) => (
-            <a key={k} href={`#/${k === "home" ? "" : k}`} aria-current={k === key ? "page" : undefined}>
-              {t.nav[k]}
-            </a>
-          ))}
+      <aside className="rail" data-open={open || undefined} id="rail">
+        <div className="rail-head">
+          <span className="rail-title">{t.shell.navLabel}</span>
+          <button type="button" className="rail-close" aria-label={t.shell.close} onClick={() => setOpen(false)}>
+            <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <nav aria-label={t.shell.navLabel}>
+          <ul className="rail-list">
+            {nav.map((n) => (
+              <li key={n.key}>
+                <a className="rail-link" href={`#/${n.key === "home" ? "" : n.key}`} aria-current={n.key === key ? "page" : undefined}>
+                  {n.icon}
+                  <span>{t.nav[n.key]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
-      </header>
-      <main className="page">
-        <Page />
-      </main>
+      </aside>
+      {open && <button type="button" className="scrim" aria-label={t.shell.close} onClick={() => setOpen(false)} />}
+      <div className="shell-main">
+        <header className="topbar">
+          <button type="button" className="menu-btn" aria-label={t.shell.menu} aria-expanded={open} aria-controls="rail" onClick={() => setOpen(true)}>
+            <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <a className="brand" href="#/">{studioName}</a>
+          <div className="topbar-search">
+            <Input label={<span className="sr-only">{t.shell.search}</span>} placeholder={`${t.shell.search} (${t.shell.searchSoon})`} disabled />
+          </div>
+          <Switch checked={dark} onChange={setDark} className="theme-switch">
+            <span className="theme-label">{t.shell.theme}</span>
+          </Switch>
+        </header>
+        <main className="page">
+          <Page />
+        </main>
+      </div>
     </div>
   );
 }
