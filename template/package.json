@@ -7,7 +7,8 @@
     "tokens": "node scripts/build-tokens.mjs",
     "dev": "node scripts/build-tokens.mjs && vite",
     "build": "node scripts/build-tokens.mjs && tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "node scripts/ds-lint.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

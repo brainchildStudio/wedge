@@ -9,6 +9,7 @@ const ACCENT_STEPS = [
   [50, 0.92], [100, 0.82], [200, 0.64], [300, 0.44], [400, 0.22],
   [500, 0], [600, -0.16], [700, -0.32], [800, -0.5], [900, -0.68],
 ];
+const DANGER = [217, 45, 32];
 const DENSITY_H = { compact: 36, regular: 44, airy: 52 };
 const TEXT_SIZES = { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, "2xl": 28, "3xl": 36 };
 const SPACES = [4, 8, 12, 16, 24, 32, 48, 64];
@@ -64,6 +65,10 @@ export function buildTokens(dials) {
   light["accent-default"] = ensure(brand, WHITE, ink);
   light["accent-soft"] = accentRamp[50];
   light["accent-text"] = ensure(brand, light["surface-raised"], ink);
+  light["border-strong"] = ensure(neutral[500], WHITE, ink, 3);
+  light["danger-default"] = ensure(DANGER, WHITE, ink);
+  light["danger-soft"] = tint(DANGER, 0.9);
+  light["danger-text"] = ensure(DANGER, light["surface-raised"], ink);
 
   const dCanvas = anchor;
   const dark = {
@@ -77,9 +82,14 @@ export function buildTokens(dials) {
   dark["accent-default"] = ensure(brand, dark["surface-raised"], WHITE);
   dark["accent-soft"] = mix(dCanvas, brand, 0.2);
   dark["accent-text"] = ensure(brand, dark["surface-raised"], WHITE);
+  dark["border-strong"] = ensure(mix(dCanvas, WHITE, 0.4), dark["surface-raised"], WHITE, 3);
+  dark["danger-default"] = ensure(DANGER, dark["surface-raised"], WHITE);
+  dark["danger-soft"] = mix(dCanvas, DANGER, 0.2);
+  dark["danger-text"] = ensure(DANGER, dark["surface-raised"], WHITE);
 
   for (const mode of [light, dark]) {
     mode["accent-on"] = contrast(WHITE, mode["accent-default"]) >= contrast(ink, mode["accent-default"]) ? WHITE : ink;
+    mode["danger-on"] = contrast(WHITE, mode["danger-default"]) >= contrast(ink, mode["danger-default"]) ? WHITE : ink;
   }
 
   const r = Math.max(0, Math.min(24, Number(dials.radius) || 0));
@@ -90,6 +100,12 @@ export function buildTokens(dials) {
     "radius-3": `${Math.round(r * 1.5)}px`,
     "radius-4": `${r * 2}px`,
     "radius-full": "999px",
+    "stroke-1": "1px",
+    "stroke-2": "2px",
+    "overlay": `rgb(${anchor.join(" ")} / 0.5)`,
+    "shadow-1": `0 1px 2px rgb(${anchor.join(" ")} / 0.12)`,
+    "shadow-2": `0 8px 24px rgb(${anchor.join(" ")} / 0.24)`,
+    "motion-fast": "120ms",
     "control-h": `${DENSITY_H[dials.density] ?? 44}px`,
     "font-sans": "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
     "font-mono": "ui-monospace, 'SF Mono', Menlo, monospace",
@@ -121,6 +137,14 @@ export function buildTokens(dials) {
     dark: contrast(dark["text-default"], dark["surface-canvas"]),
     darkMuted: contrast(dark["text-muted"], dark["surface-canvas"]),
     darkAccent: contrast(dark["accent-on"], dark["accent-default"]),
+    lightDanger: contrast(light["danger-on"], light["danger-default"]),
+    darkDanger: contrast(dark["danger-on"], dark["danger-default"]),
+    lightDangerText: contrast(light["danger-text"], light["surface-raised"]),
+    darkDangerText: contrast(dark["danger-text"], dark["surface-raised"]),
+    lightDangerSoft: contrast(light["text-default"], light["danger-soft"]),
+    lightAccentSoft: contrast(light["text-default"], light["accent-soft"]),
+    darkAccentSoft: contrast(dark["text-default"], dark["accent-soft"]),
+    darkDangerSoft: contrast(dark["text-default"], dark["danger-soft"]),
   };
   return { css, index, contrasts };
 }

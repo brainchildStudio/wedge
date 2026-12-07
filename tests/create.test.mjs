@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -71,4 +71,26 @@ test("토큰 엔진: 대비와 형식", () => {
     }
   }
   assert.ok(contrast(parseHex("#000000"), parseHex("#ffffff")) > 20);
+});
+
+test("컴포넌트 12종 존재와 ds-lint 0", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  for (const n of ["Button", "Input", "Select", "Switch", "Chip", "Card", "ListRow", "Tabs", "Dialog", "Toast", "EmptyState", "Table"])
+    assert.ok(existsSync(join(d, "src/components", `${n}.tsx`)), n);
+  const r = spawnSync("node", ["scripts/ds-lint.mjs"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /ds-lint: 0/);
+  rmSync(d, { recursive: true });
+});
+
+test("ds-lint 는 토큰 밖 값을 잡음", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  writeFileSync(join(d, "src/bad.css"), ".x { color: #fff; padding: 13px; }\n");
+  const r = spawnSync("node", ["scripts/ds-lint.mjs"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /hex-color/);
+  assert.match(r.stdout, /px/);
+  rmSync(d, { recursive: true });
 });

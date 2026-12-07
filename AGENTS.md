@@ -7,4 +7,5 @@ Wedge(create-wedge) 생성기. 의존성 없는 node 스크립트(`bin/create.mj
 - 템플릿에 회사 내부 도구 이름, 개인 경로, 계정, 프로젝트 이름을 넣지 않음
 - 하네스의 구입 키트 코드(widgets, ui, catalog)를 가져오지 않음
 - 긴 줄표(em-dash)와 세리프 글꼴 금지. 화면 문구는 한국어 명사형(en 은 영어)
-- 아직 안 한 것: 컴포넌트 12종, 흐름도, 변경 기록, 리뷰, 피그마, Measure, 헤드리스 확인
+- M2 끝: 컴포넌트 12종(template/src/components), ds-lint(template/scripts/ds-lint.mjs)
+- 아직 안 한 것: 흐름도, 변경 기록, 리뷰, 피그마, Measure, 헤드리스 확인
