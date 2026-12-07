@@ -2,12 +2,12 @@
 
 __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는 이 문서의 토큰만 사용.
 
-- 브랜드 색: `__COLOR__` (다이얼은 `tokens/tokens.json`)
+- 브랜드 색(주색): `__COLOR__`, 보조 색: `__SECONDARY__` (다이얼은 `tokens/tokens.json`. 보조 색이 브랜드 색과 같으면 한 색만 쓰는 모습)
 - 토큰 CSS 는 `pnpm tokens` 로 `src/tokens.css` 에 생성. 직접 고치지 않음
 
 ## 1. 토큰 사용 규칙
 
-1. 색은 `var(--surface-*)`, `var(--text-*)`, `var(--accent-*)`, `var(--border-*)` 만 사용. hex, rgb 값을 코드에 직접 쓰지 않음
+1. 색은 `var(--surface-*)`, `var(--text-*)`, `var(--accent-*)`, `var(--secondary-*)`, `var(--border-*)` 만 사용. hex, rgb 값을 코드에 직접 쓰지 않음
 2. 간격은 `--space-1` ~ `--space-8` (4, 8, 12, 16, 24, 32, 48, 64px) 에서 선택. 중간 값 금지
 3. 글자 크기는 `--text-xs` ~ `--text-4xl` 에서 선택
 4. 모서리는 `--radius-1` ~ `--radius-4`, 원형은 `--radius-full`. 화면 틀 패널은 `--panel-radius`, 패널 사이는 `--panel-gap`
@@ -30,6 +30,12 @@ __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는
 | 브랜드 위 글자 | `--accent-on` |
 | 브랜드 연한 바탕 | `--accent-soft` |
 | 브랜드 글자 | `--accent-text` |
+| 보조 색 | `--secondary-default` |
+| 보조 색 위 글자 | `--secondary-on` |
+| 보조 색 연한 바탕 | `--secondary-soft` |
+| 보조 색 글자 | `--secondary-text` |
+
+- 두 색은 역할로 나누고 섞지 않음. 주색(`--accent-*`)은 주 버튼, 포커스 링, 스위치 켜짐, 입력 포커스, 빛(`--stage-light`). 보조 색(`--secondary-*`)은 버튼 `tonal`, 칩 선택, 탭 지시선, 링크 글자
 
 - 기본은 어둡게(`<html data-theme="dark">`). 밝게는 `data-theme="light"`, 위 막대 전환이 바꾸고 기억함
 - 기본 다이얼: 중성색 `warm`(따뜻한 어두운 바탕), 모서리 10, 글자 배율 100, 밀도 `regular`

@@ -30,7 +30,7 @@ export function tokensOf(id: CompId): string[] {
 export const GROUPS = ["color", "space", "radius", "text", "other"] as const;
 export type Group = (typeof GROUPS)[number];
 export const groupOf = (name: string): Group => {
-  if (/^--(accent|danger|border|surface|overlay)(-|$)/.test(name) || /^--text-(default|muted)$/.test(name)) return "color";
+  if (/^--(accent|secondary|danger|border|surface|overlay)(-|$)/.test(name) || /^--text-(default|muted)$/.test(name)) return "color";
   if (name.startsWith("--space-")) return "space";
   if (name.startsWith("--radius-")) return "radius";
   if (name.startsWith("--text-")) return "text";
@@ -42,6 +42,7 @@ export const USAGE: Record<CompId, string> = {
 
 <Button variant="primary" onClick={save}>저장</Button>
 <Button variant="secondary">취소</Button>
+<Button variant="tonal">보조 색 톤</Button>
 <Button variant="danger" disabled>삭제</Button>`,
   input: `import { Input } from "./components";
 

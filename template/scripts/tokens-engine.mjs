@@ -1,4 +1,4 @@
-// 다이얼 -> 토큰. 브랜드 색 하나에서 강조 단계를, 중성색 온도에서 회색 단계를 만든다.
+// 다이얼 -> 토큰. 브랜드 색 하나에서 강조 단계를, 보조 색(없으면 브랜드와 같음)에서 보조 4종을, 중성색 온도에서 회색 단계를 만든다.
 // 밝은 모드와 어두운 모드 값을 함께 내고, 글자 대비는 4.5:1 아래로 내려가지 않게 밀어 맞춘다.
 
 const WHITE = [255, 255, 255];
@@ -68,6 +68,7 @@ function ensureAll(fg, bgs, toward, min = AA) {
 // 이때는 밝게/어둡게를 해당 요소의 data-theme 로 고른다.
 export function buildTokens(dials, scope) {
   const brand = parseHex(dials.brand);
+  const secondary = parseHex(dials.secondary || dials.brand);
   const anchor = parseHex(NEUTRAL_ANCHOR[dials.neutral] ?? NEUTRAL_ANCHOR.cool);
   const ink = anchor;
   const neutral = Object.fromEntries(NEUTRAL_STEPS.map((s, i) => [s, mix(WHITE, anchor, NEUTRAL_T[i])]));
@@ -87,6 +88,9 @@ export function buildTokens(dials, scope) {
   light["accent-default"] = ensure(brand, WHITE, ink);
   light["accent-soft"] = accentRamp[50];
   light["accent-text"] = ensureAll(brand, [...lSurfaces, light["accent-soft"]], ink);
+  light["secondary-default"] = ensure(secondary, WHITE, ink);
+  light["secondary-soft"] = tint(secondary, 0.92);
+  light["secondary-text"] = ensureAll(secondary, [...lSurfaces, light["secondary-soft"]], ink);
   light["border-strong"] = ensureAll(neutral[500], lSurfaces, ink, 3);
   light["danger-default"] = ensure(DANGER, WHITE, ink);
   light["danger-soft"] = tint(DANGER, 0.9);
@@ -107,6 +111,9 @@ export function buildTokens(dials, scope) {
   dark["accent-default"] = ensure(brand, dark["surface-raised"], WHITE);
   dark["accent-soft"] = mix(dCanvas, brand, 0.16);
   dark["accent-text"] = ensureAll(brand, [...dSurfaces, dark["accent-soft"]], WHITE);
+  dark["secondary-default"] = ensure(secondary, dark["surface-raised"], WHITE);
+  dark["secondary-soft"] = mix(dCanvas, secondary, 0.16);
+  dark["secondary-text"] = ensureAll(secondary, [...dSurfaces, dark["secondary-soft"]], WHITE);
   dark["border-strong"] = ensureAll(mix(dCanvas, WHITE, 0.4), dSurfaces, WHITE, 3);
   dark["danger-default"] = ensure(DANGER, dark["surface-raised"], WHITE);
   dark["danger-soft"] = mix(dCanvas, DANGER, 0.2);
@@ -122,6 +129,7 @@ export function buildTokens(dials, scope) {
 
   for (const mode of [light, dark]) {
     mode["accent-on"] = contrast(WHITE, mode["accent-default"]) >= contrast(ink, mode["accent-default"]) ? WHITE : ink;
+    mode["secondary-on"] = contrast(WHITE, mode["secondary-default"]) >= contrast(ink, mode["secondary-default"]) ? WHITE : ink;
     mode["danger-on"] = contrast(WHITE, mode["danger-default"]) >= contrast(ink, mode["danger-default"]) ? WHITE : ink;
   }
 
@@ -173,6 +181,10 @@ export function buildTokens(dials, scope) {
     dark: contrast(dark["text-default"], dark["surface-canvas"]),
     darkMuted: contrast(dark["text-muted"], dark["surface-canvas"]),
     darkAccent: contrast(dark["accent-on"], dark["accent-default"]),
+    lightSecondary: contrast(light["secondary-on"], light["secondary-default"]),
+    darkSecondary: contrast(dark["secondary-on"], dark["secondary-default"]),
+    lightSecondaryText: Math.min(...[...lSurfaces, light["secondary-soft"]].map((b) => contrast(light["secondary-text"], b))),
+    darkSecondaryText: Math.min(...[...dSurfaces, dark["secondary-soft"]].map((b) => contrast(dark["secondary-text"], b))),
     lightDanger: contrast(light["danger-on"], light["danger-default"]),
     darkDanger: contrast(dark["danger-on"], dark["danger-default"]),
     lightDangerText: contrast(light["danger-text"], light["surface-raised"]),

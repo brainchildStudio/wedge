@@ -12,15 +12,16 @@ const cc = t.components;
 type Entry = { name: string; group: string; light?: string; dark?: string; value?: string };
 type Mode = "light" | "dark";
 type Kind = "fill" | "text" | "line" | "on";
-type Role = "surface" | "text" | "line" | "accent" | "danger";
+type Role = "surface" | "text" | "line" | "accent" | "secondary" | "danger";
 type Row = { name: string; kind: Kind; on?: string };
 
 // 역할별 묶음. fill 은 값이 바탕, text 는 값이 글자, line 은 값이 선, on 은 값이 강조 바탕 위 글자
 const ROLES: { id: Role; rows: Row[] }[] = [
   { id: "surface", rows: [{ name: "surface-floor", kind: "fill" }, { name: "surface-canvas", kind: "fill" }, { name: "surface-raised", kind: "fill" }, { name: "surface-sunken", kind: "fill" }] },
-  { id: "text", rows: [{ name: "text-default", kind: "text" }, { name: "text-muted", kind: "text" }, { name: "accent-text", kind: "text" }, { name: "danger-text", kind: "text" }] },
+  { id: "text", rows: [{ name: "text-default", kind: "text" }, { name: "text-muted", kind: "text" }, { name: "accent-text", kind: "text" }, { name: "secondary-text", kind: "text" }, { name: "danger-text", kind: "text" }] },
   { id: "line", rows: [{ name: "border-default", kind: "line" }, { name: "border-strong", kind: "line" }] },
   { id: "accent", rows: [{ name: "accent-default", kind: "fill", on: "accent-on" }, { name: "accent-soft", kind: "fill" }, { name: "accent-on", kind: "on", on: "accent-default" }] },
+  { id: "secondary", rows: [{ name: "secondary-default", kind: "fill", on: "secondary-on" }, { name: "secondary-soft", kind: "fill" }, { name: "secondary-on", kind: "on", on: "secondary-default" }] },
   { id: "danger", rows: [{ name: "danger-default", kind: "fill", on: "danger-on" }, { name: "danger-soft", kind: "fill" }, { name: "danger-on", kind: "on", on: "danger-default" }] },
 ];
 
@@ -28,6 +29,8 @@ const CONTRAST: { id: keyof typeof c.color.contrast.rows; light: string; dark: s
   { id: "text", light: "light", dark: "dark" },
   { id: "muted", light: "lightMuted", dark: "darkMuted" },
   { id: "accent", light: "lightAccent", dark: "darkAccent" },
+  { id: "secondary", light: "lightSecondary", dark: "darkSecondary" },
+  { id: "secondaryText", light: "lightSecondaryText", dark: "darkSecondaryText" },
   { id: "danger", light: "lightDanger", dark: "darkDanger" },
   { id: "dangerText", light: "lightDangerText", dark: "darkDangerText" },
 ];
@@ -159,6 +162,15 @@ export default function Tokens() {
             </span>
           </label>
 
+          <label className="tk-brand">
+            <input className="tk-brand-input" type="color" value={d.secondary || d.brand} onChange={(e) => set("secondary", e.target.value)} aria-label={c.dials.secondary} />
+            <span className="tk-brand-face" style={style({ "--tk-bg": d.secondary || d.brand })} aria-hidden="true" />
+            <span className="tk-brand-text">
+              <span className="tk-label">{c.dials.secondary}</span>
+              <code>{d.secondary || d.brand}</code>
+            </span>
+          </label>
+
           <div className="tk-dials">
             {pick(c.dials.neutral, d.neutral, cc.neutral, (v) => set("neutral", v))}
             {slider(c.dials.radius, d.radius, 0, 24, 2, (n) => set("radius", n))}
@@ -168,6 +180,7 @@ export default function Tokens() {
 
           <div className="tk-live tk-scope" data-theme={theme} role="group" aria-label={c.dials.live}>
             <Button>{cc.sample.save}</Button>
+            <Button variant="tonal">{cc.sample.save}</Button>
             <Chip selected>{cc.sample.chips[1]}</Chip>
             <i className="tk-live-box" aria-hidden="true" />
           </div>

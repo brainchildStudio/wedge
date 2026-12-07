@@ -25,6 +25,19 @@ export function parseCss(s) {
 
 export const toHex = ({ r, g, b }) => "#" + [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
 
+function hue({ r, g, b }) {
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const max = Math.max(R, G, B);
+  const d = max - Math.min(R, G, B);
+  if (d === 0) return 0;
+  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+const hueGap = (a, b) => {
+  const d = Math.abs(hue(a) - hue(b)) % 360;
+  return Math.min(d, 360 - d);
+};
+
 function hsl({ r, g, b }) {
   const [R, G, B] = [r / 255, g / 255, b / 255];
   const max = Math.max(R, G, B);
@@ -77,6 +90,24 @@ export function estimateBrand(m, lang = "ko") {
   return { value: null, reason: t(lang, "채도 있는 색을 못 찾아 기존 값 유지", "No saturated color found, kept current value") };
 }
 
+// 보조 색: 브랜드 다음으로 많이 쓰인 채도 높은 색 중 브랜드와 색상각이 30도 이상 다른 것. 없으면 브랜드와 같은 값
+export function estimateSecondary(m, brand, lang = "ko") {
+  const score = new Map();
+  const add = (css, w) => {
+    const c = parseCss(css);
+    if (!c || c.a < 0.5 || !vivid(c)) return;
+    const hex = toHex(c);
+    score.set(hex, (score.get(hex) ?? 0) + w);
+  };
+  for (const c of m.controls ?? []) if (c.bg) add(c.bg, 3 + Math.sqrt(Math.max(0, c.w * c.h)) / 10);
+  for (const l of m.links ?? []) add(l.color, (l.len ?? 1) / 20);
+  for (const [css, w] of Object.entries(m.bg ?? {})) add(css, w);
+  const b = parseCss(brand);
+  const hit = b ? [...score.entries()].filter(([hex]) => hueGap(parseCss(hex), b) >= 30).sort((x, y) => y[1] - x[1])[0] : null;
+  if (hit) return { value: hit[0], reason: t(lang, "브랜드 다음으로 많이 쓰인 채도 높은 색(색상각 30도 이상 차이)", "Next most used saturated color after the brand (hue 30 degrees or more apart)") };
+  return { value: brand, reason: t(lang, "브랜드와 다른 채도 높은 색이 없어 브랜드와 같은 값", "No saturated color apart from the brand, same as the brand") };
+}
+
 // 중립색: 바탕·면(채도 낮은 색)의 색온도. 빨강-파랑 차의 면적 가중 평균이 +2 이상 warm, -2 이하 cool
 export function estimateNeutral(m, lang = "ko") {
   let sum = 0;
@@ -124,12 +155,18 @@ export function estimateDensity(m, lang = "ko") {
 // 근거 문구 언어: 앱 언어(studio.config.json 의 lang)를 따름
 const t = (lang, ko, en) => (lang === "en" ? en : ko);
 
-export const DIALS = ["brand", "neutral", "radius", "scale", "density"];
+export const DIALS = ["brand", "secondary", "neutral", "radius", "scale", "density"];
 const FNS = { brand: estimateBrand, neutral: estimateNeutral, radius: estimateRadius, scale: estimateScale, density: estimateDensity };
 
 // current: 지금 다이얼. 돌려주는 dials 는 근거가 없는 것을 current 로 채운 전체 묶음
 export function estimateDials(m, current, lang = "ko") {
-  const rows = DIALS.map((dial) => ({ dial, current: current[dial], ...FNS[dial](m, lang) }));
+  const brand = estimateBrand(m, lang);
+  const brandValue = brand.value ?? current.brand;
+  const rows = DIALS.map((dial) => ({
+    dial,
+    current: dial === "secondary" ? (current.secondary ?? current.brand) : current[dial],
+    ...(dial === "brand" ? brand : dial === "secondary" ? estimateSecondary(m, brandValue, lang) : FNS[dial](m, lang)),
+  }));
   const dials = Object.fromEntries(rows.map((r) => [r.dial, r.value ?? r.current]));
   return { dials, rows };
 }

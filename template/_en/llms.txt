@@ -5,7 +5,7 @@
 ## Read first
 
 - [DESIGN.md](DESIGN.md): token rules, depth and light, type, copy rules
-- [tokens/tokens.json](tokens/tokens.json): token dials (brand color, neutral temperature, radius, type scale, density)
+- [tokens/tokens.json](tokens/tokens.json): token dials (brand color, secondary color, neutral temperature, radius, type scale, density)
 - [src/tokens.css](src/tokens.css): generated token CSS. For checking names, do not edit
 - [src/screens/](src/screens/): screen files, one screen per file. `meta.next` is `"id"` or `{ to: "id", when: "condition text" }`
 - [reviews/](reviews/): review comments, one file each at `reviews/<screen id>/<timestamp>.json`
@@ -16,7 +16,7 @@
 
 ## Rules
 
-- color/token-only: use CSS variable tokens for color
+- color/token-only: use CSS variable tokens for color. Primary `--accent-*` (main button, focus, switch, input focus) and secondary `--secondary-*` (`tonal` button, selected chip, tab indicator, links) split by role
 - space/scale: use only `--space-*` steps for spacing
 - type/scale: use only `--text-*` steps for type size
 - touch/min-44: touch targets are at least 44px tall

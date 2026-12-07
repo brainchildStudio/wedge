@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// create-wedge <폴더> [--yes] [--name 이름] [--color #hex] [--lang ko|en] [--repo owner/name] [--from <참고 주소>]
+// create-wedge <폴더> [--yes] [--name 이름] [--color #hex] [--secondary #hex] [--lang ko|en] [--repo owner/name] [--from <참고 주소>]
 import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--yes" || a === "-y") out.yes = true;
-    else if (a === "--name" || a === "--color" || a === "--lang" || a === "--repo" || a === "--from") out[a.slice(2)] = argv[++i];
+    else if (a === "--name" || a === "--color" || a === "--secondary" || a === "--lang" || a === "--repo" || a === "--from") out[a.slice(2)] = argv[++i];
     else if (!a.startsWith("-") && !out.dir) out.dir = a;
     else throw new Error(`알 수 없는 인자: ${a}`);
   }
@@ -34,9 +34,10 @@ function walk(dir, fn) {
   }
 }
 
-// 템플릿을 복사하고 __NAME__ __SLUG__ __COLOR__ __LANG__ 을 치환한다.
-export function scaffold({ target, name, color, lang, repo = "", from = "" }) {
+// 템플릿을 복사하고 __NAME__ __SLUG__ __COLOR__ __SECONDARY__ __LANG__ 을 치환한다. 보조 색을 안 주면 브랜드 색과 같음
+export function scaffold({ target, name, color, secondary = "", lang, repo = "", from = "" }) {
   if (!HEX.test(color)) throw new Error(`색은 #rrggbb 형식이어야 함: ${color}`);
+  if (secondary && !HEX.test(secondary)) throw new Error(`보조 색은 #rrggbb 형식이어야 함: ${secondary}`);
   if (repo && !REPO.test(repo)) throw new Error(`repo 는 owner/name 형식이어야 함: ${repo}`);
   if (from && !FROM.test(from)) throw new Error(`--from 은 http(s) 주소여야 함: ${from}`);
   if (!["ko", "en"].includes(lang)) throw new Error(`언어는 ko 또는 en: ${lang}`);
@@ -52,7 +53,7 @@ export function scaffold({ target, name, color, lang, repo = "", from = "" }) {
   }
   rmSync(overlay, { recursive: true, force: true });
   renameSync(join(target, "_gitignore"), join(target, ".gitignore"));
-  const vars = { __NAME__: name, __SLUG__: slugify(name), __COLOR__: color.toLowerCase(), __LANG__: lang, __REPO__: repo, __REFERENCE__: from };
+  const vars = { __NAME__: name, __SLUG__: slugify(name), __COLOR__: color.toLowerCase(), __SECONDARY__: (secondary || color).toLowerCase(), __LANG__: lang, __REPO__: repo, __REFERENCE__: from };
   walk(target, (p) => {
     if (!TEXT_EXT.test(p)) return;
     let s = readFileSync(p, "utf8");
@@ -64,7 +65,7 @@ export function scaffold({ target, name, color, lang, repo = "", from = "" }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.dir) {
-    console.error("사용법: create-wedge <폴더> [--yes] [--name 이름] [--color #hex] [--lang ko|en] [--repo owner/name] [--from <참고 주소>]");
+    console.error("사용법: create-wedge <폴더> [--yes] [--name 이름] [--color #hex] [--secondary #hex] [--lang ko|en] [--repo owner/name] [--from <참고 주소>]");
     process.exit(1);
   }
   const target = resolve(args.dir);
@@ -79,7 +80,7 @@ async function main() {
     if (!args.lang) lang = (await rl.question(`언어 ko/en (${lang}): `)).trim() || lang;
     rl.close();
   }
-  scaffold({ target, name, color, lang, repo: args.repo, from: args.from });
+  scaffold({ target, name, color, secondary: args.secondary, lang, repo: args.repo, from: args.from });
   const measure = args.from ? `  pnpm measure ${args.from} --write   # 참고 주소를 재서 첫 토큰으로(설치된 Chrome 필요)\n` : "";
   console.log(`\n${target} 생성 완료\n\n  cd ${args.dir}\n  pnpm install\n${measure}  pnpm dev\n`);
 }

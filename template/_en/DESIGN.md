@@ -2,12 +2,12 @@
 
 Design rules for __NAME__. People and AI that build or edit screens use only the tokens in this document.
 
-- Brand color: `__COLOR__` (dials live in `tokens/tokens.json`)
+- Brand color (primary): `__COLOR__`, secondary color: `__SECONDARY__` (dials live in `tokens/tokens.json`. When the secondary equals the brand color, the kit looks single-color)
 - Token CSS is generated into `src/tokens.css` by `pnpm tokens`. Do not edit it by hand
 
 ## 1. Token rules
 
-1. Color comes only from `var(--surface-*)`, `var(--text-*)`, `var(--accent-*)`, `var(--border-*)`. No hex or rgb values in code
+1. Color comes only from `var(--surface-*)`, `var(--text-*)`, `var(--accent-*)`, `var(--secondary-*)`, `var(--border-*)`. No hex or rgb values in code
 2. Spacing uses `--space-1` to `--space-8` (4, 8, 12, 16, 24, 32, 48, 64px). No in-between values
 3. Type size uses `--text-xs` to `--text-4xl`
 4. Corners use `--radius-1` to `--radius-4`, circles use `--radius-full`. Frame panels use `--panel-radius`, the gap between them `--panel-gap`
@@ -30,6 +30,12 @@ Design rules for __NAME__. People and AI that build or edit screens use only the
 | Text on brand | `--accent-on` |
 | Soft brand background | `--accent-soft` |
 | Brand text | `--accent-text` |
+| Secondary | `--secondary-default` |
+| Text on secondary | `--secondary-on` |
+| Soft secondary background | `--secondary-soft` |
+| Secondary text | `--secondary-text` |
+
+- The two colors split by role and do not mix. Primary (`--accent-*`): main button, focus ring, switch on, input focus, light (`--stage-light`). Secondary (`--secondary-*`): button `tonal`, selected chip, tab indicator, link text
 
 - Dark is the default (`<html data-theme="dark">`). Light uses `data-theme="light"`; the top bar switch changes and remembers it
 - Default dials: neutral `warm` (warm dark ground), radius 10, type scale 100, density `regular`

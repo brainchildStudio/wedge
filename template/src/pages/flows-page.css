@@ -55,7 +55,7 @@
 .fl-row-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--text-default); text-decoration: none; }
 .fl-row-next { margin: 0; padding: 0 0 0 var(--space-2); list-style: none; display: grid; gap: var(--space-2); }
 .fl-row-next li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.fl-row-next a { color: var(--accent-text); }
+.fl-row-next a { color: var(--secondary-text); }
 .fl-when { padding: 0 var(--space-2); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); color: var(--text-muted); font-size: var(--text-xs); }
 .fl-row-bad code { color: var(--danger-text); }
 

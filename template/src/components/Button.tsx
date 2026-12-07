@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cx } from "./cx";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "tonal" | "ghost" | "danger";
 };
 
 export function Button({ variant = "primary", type = "button", className, ...rest }: ButtonProps) {

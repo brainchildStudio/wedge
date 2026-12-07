@@ -26,7 +26,7 @@ function ButtonDemo() {
     <div className="cp-matrix" role="group" aria-label={c.sections.button.name}>
       <span />
       {[...STATES, "disabled" as const].map((st) => <small key={st} className="cp-col">{c.state[st]}</small>)}
-      {(["primary", "secondary", "ghost", "danger"] as const).map((v) => (
+      {(["primary", "secondary", "tonal", "ghost", "danger"] as const).map((v) => (
         <div key={v} className="cp-matrix-row">
           <span className="cp-rowhead">{c.variant[v]}</span>
           {STATES.map((st) => <Button key={st} variant={v} data-state={mark(st)}>{s.save}</Button>)}
@@ -254,7 +254,7 @@ export const DEMOS: Record<CompId, () => React.JSX.Element> = {
 // 전체 보기 카드의 작은 미리보기. 누르는 동작은 없고 보기만 함
 const noop = () => {};
 export const MINIS: Record<CompId, () => React.JSX.Element> = {
-  button: () => <div className="cp-inline"><Button>{s.save}</Button><Button variant="secondary">{s.cancel}</Button></div>,
+  button: () => <div className="cp-inline"><Button>{s.save}</Button><Button variant="tonal">{s.save}</Button><Button variant="secondary">{s.cancel}</Button></div>,
   input: () => <Input label={s.name} placeholder={s.namePlaceholder} />,
   select: () => <Select label={s.sort} options={s.sortOptions} />,
   switch: () => <div className="cp-mini-col"><Switch checked onChange={noop}>{s.notify}</Switch><Switch checked={false} onChange={noop}>{s.notify}</Switch></div>,

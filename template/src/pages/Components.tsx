@@ -210,6 +210,10 @@ export default function Components() {
               <span className="ui-label">{c.dials.brand}</span>
               <input className="dial-color" type="color" value={d.brand} onChange={(e) => set("brand", e.target.value)} />
             </label>
+            <label className="ui-field">
+              <span className="ui-label">{c.dials.secondary}</span>
+              <input className="dial-color" type="color" value={d.secondary || d.brand} onChange={(e) => set("secondary", e.target.value)} />
+            </label>
             <Select label={c.dials.neutral} value={d.neutral} onChange={(e) => set("neutral", e.target.value)}
               options={Object.entries(c.neutral).map(([value, label]) => ({ value, label }))} />
             {range(c.dials.radius, d.radius, 0, 24, 2, (v) => set("radius", v))}

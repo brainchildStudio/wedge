@@ -61,6 +61,40 @@ test("템플릿에 금지 문자열 없음", () => {
   assert.equal(r.stdout, "");
 });
 
+test("토큰 엔진: 보조 색 대비(밝게, 어둡게), 생략하면 브랜드와 같은 값", () => {
+  for (const secondary of ["#4b5bf0", undefined, "#ffdc4a", "#12a871"]) {
+    for (const neutral of ["cool", "neutral", "warm"]) {
+      const { css, contrasts, index } = buildTokens({ brand: "#ffdc4a", secondary, neutral, radius: 8, scale: 100, density: "regular" });
+      for (const [k, v] of Object.entries(contrasts)) assert.ok(v >= 4.5, `${secondary} ${neutral} ${k} ${v.toFixed(2)}`);
+      for (const n of ["default", "soft", "text", "on"]) assert.match(css, new RegExp(`--secondary-${n}: #[0-9a-f]{6};`));
+      assert.equal(index.length, 75);
+    }
+  }
+  const a = buildTokens({ brand: "#4f46e5", neutral: "warm", radius: 8, scale: 100, density: "regular" }).index;
+  const b = buildTokens({ brand: "#4f46e5", secondary: "#4f46e5", neutral: "warm", radius: 8, scale: 100, density: "regular" }).index;
+  const pick = (i, p) => i.filter((x) => x.name.startsWith(p)).map((x) => [x.light, x.dark]);
+  assert.deepEqual(pick(a, "secondary-"), pick(b, "secondary-"));
+});
+
+test("생성: --secondary 는 tokens.json 에, 생략하면 브랜드 색과 같음, 두 색 설명이 문서에", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#FFDC4A", secondary: "#4B5BF0", lang: "ko" });
+  const dials = JSON.parse(read(d, "tokens/tokens.json")).dials;
+  assert.equal(dials.secondary, "#4b5bf0");
+  assert.match(read(d, "DESIGN.md"), /보조 색: `#4b5bf0`/);
+  assert.match(read(d, "llms.txt"), /--secondary-\*/);
+  assert.match(read(d, "src/copy.ts"), /보조 색\(secondary\)/);
+  const e = join(tmp(), "out");
+  scaffold({ target: e, name: "Acme", color: "#FFDC4A", lang: "en" });
+  assert.equal(JSON.parse(read(e, "tokens/tokens.json")).dials.secondary, "#ffdc4a");
+  assert.match(read(e, "DESIGN.md"), /secondary color: `#ffdc4a`/);
+  assert.throws(() => scaffold({ target: join(tmp(), "x"), name: "A", color: "#ffffff", secondary: "red", lang: "ko" }), /보조 색/);
+  const cli = join(tmp(), "cli");
+  execFileSync("node", [CLI, cli, "--yes", "--color", "#ffdc4a", "--secondary", "#4b5bf0"]);
+  assert.equal(JSON.parse(read(cli, "tokens/tokens.json")).dials.secondary, "#4b5bf0");
+  for (const x of [d, e, cli]) rmSync(x, { recursive: true });
+});
+
 test("토큰 엔진: 대비와 형식", () => {
   for (const brand of ["#4f46e5", "#ffe14d", "#ff5500", "#222222"]) {
     for (const neutral of ["cool", "neutral", "warm"]) {
@@ -193,6 +227,37 @@ test("figma-engine: 값 하나만 고치면 그 다이얼만 바뀜", async () =
   assert.throws(() => parseFigmaResult("{\"a\":1}"), /pull/);
 });
 
+test("figma-engine: 보조 색 변수 포함, 왕복", async () => {
+  const { toFigmaSpec, flattenSpec, dialsFromFigma } = await import("../template/scripts/figma-engine.mjs");
+  const base = { brand: "#ffdc4a", secondary: "#4b5bf0", neutral: "warm", radius: 10, scale: 100, density: "regular" };
+  const spec = toFigmaSpec(base, "D");
+  const vals = flattenSpec(spec);
+  for (const k of ["secondary/default", "secondary/soft", "secondary/text", "secondary/on", "dark/secondary/default", "dark/secondary/on"]) assert.ok(vals[k], k);
+  assert.deepEqual(dialsFromFigma(vals, base), base);
+  assert.deepEqual(dialsFromFigma({ ...vals, "secondary/default": "#0a5c2e" }, base), { ...base, secondary: "#0a5c2e" });
+  assert.deepEqual(dialsFromFigma({ ...vals, "dark/secondary/default": "#7be0a0" }, base), { ...base, secondary: "#7be0a0" });
+  assert.deepEqual(dialsFromFigma({ ...vals, "color/accent/500": "#ff0000" }, base), { ...base, brand: "#ff0000" });
+  // 보조 색은 램프가 없어 시맨틱 색으로 되돌림. 읽기 기준을 못 넘는 색(연한 초록 등)은 어둡게 밀린 값으로 돌아옴
+  for (const secondary of ["#4b5bf0", "#0a5c2e", "#7a1fa2"]) {
+    const d = { ...base, secondary };
+    assert.deepEqual(dialsFromFigma(flattenSpec(toFigmaSpec(d, "D")), { ...base, secondary: "#000000" }), d);
+  }
+});
+
+test("measure: 보조 색은 브랜드와 색상각 30도 이상 다른 두 번째 유채색, 없으면 브랜드", () => {
+  const two = fake({ controls: [
+    { kind: "button", w: 120, h: 52, radius: 12, bg: "rgb(255, 220, 74)", fg: "rgb(0,0,0)" },
+    { kind: "button", w: 100, h: 44, radius: 12, bg: "rgb(255, 210, 60)", fg: "rgb(0,0,0)" },
+    { kind: "button", w: 80, h: 44, radius: 12, bg: "rgb(75, 91, 240)", fg: "rgb(255,255,255)" },
+  ] });
+  const cur = { brand: "#000000", neutral: "cool", radius: 8, scale: 100, density: "regular" };
+  const r = M.estimateDials(two, cur);
+  assert.equal(r.dials.brand, "#ffdc4a");
+  assert.equal(r.dials.secondary, "#4b5bf0");
+  assert.equal(M.estimateSecondary(fake(), "#4f46e5").value, "#4f46e5");
+  assert.ok(r.rows.find((x) => x.dial === "secondary").reason);
+});
+
 test("figma 스크립트는 async 함수 본문으로 문법이 맞음", async () => {
   const { toFigmaSpec, figmaPushScript, figmaPullScript } = await import("../template/scripts/figma-engine.mjs");
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -243,8 +308,8 @@ const fake = (over = {}) => ({
 
 test("measure: 다이얼 추정기(가짜 재기 결과 -> 기대 다이얼)", () => {
   const { dials, rows } = M.estimateDials(fake(), { brand: "#000000", neutral: "cool", radius: 8, scale: 100, density: "regular" });
-  assert.deepEqual(dials, { brand: "#4f46e5", neutral: "warm", radius: 12, scale: 100, density: "airy" });
-  assert.equal(rows.length, 5);
+  assert.deepEqual(dials, { brand: "#4f46e5", secondary: "#4f46e5", neutral: "warm", radius: 12, scale: 100, density: "airy" });
+  assert.equal(rows.length, 6);
   assert.ok(rows.every((r) => r.reason));
   assert.equal(M.estimateNeutral(fake({ bg: { "rgb(244, 246, 250)": 1 } })).value, "cool");
   assert.equal(M.estimateNeutral(fake({ bg: { "rgb(240, 240, 240)": 1 } })).value, "neutral");
@@ -259,7 +324,7 @@ test("measure: 다이얼 추정기(가짜 재기 결과 -> 기대 다이얼)", (
 test("measure: 채도 있는 색이 없으면 기존 값 유지, 링크 색은 버튼이 없을 때 후보", () => {
   const cur = { brand: "#123456", neutral: "neutral", radius: 8, scale: 100, density: "regular" };
   const none = M.estimateDials({ controls: [], cards: [], links: [], bg: {}, bodySize: {} }, cur);
-  assert.deepEqual(none.dials, cur);
+  assert.deepEqual(none.dials, { ...cur, secondary: cur.brand });
   assert.equal(M.estimateBrand(fake({ controls: [{ h: 40, radius: 4, bg: "rgb(240,240,240)" }] })).value, "#4f46e5");
 });
 

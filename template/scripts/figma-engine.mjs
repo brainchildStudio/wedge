@@ -4,7 +4,7 @@
 //
 // 컬렉션 셋(무료 플랜은 모드가 하나라 밝게와 어둡게를 컬렉션으로 나눔):
 //   <이름> 원시   색 램프, 간격, 반경, 글자 크기, 누르는 곳 높이 (모드 하나)
-//   <이름> 밝게   시맨틱 색(surface/text/border/accent/danger). 원시 램프와 같은 값이면 별칭
+//   <이름> 밝게   시맨틱 색(surface/text/border/accent/secondary/danger). 원시 램프와 같은 값이면 별칭
 //   <이름> 어둡게  같은 이름, 어두운 값
 // 변수 이름은 group/name 슬래시. 각 변수는 css 이름(--accent-default)을 코드 구문으로 가짐.
 import { buildTokens } from "./tokens-engine.mjs";
@@ -24,6 +24,7 @@ const SEMANTIC_SCOPES = {
   text: ["TEXT_FILL"],
   border: ["STROKE_COLOR"],
   accent: ["ALL_FILLS", "STROKE_COLOR"],
+  secondary: ["ALL_FILLS", "STROKE_COLOR"],
   danger: ["ALL_FILLS", "STROKE_COLOR"],
 };
 const RAMP_RE = /^(neutral|accent)-(\d+)$/;
@@ -173,6 +174,7 @@ const FIT = {
  * - brand: 첫 번째로 바뀐 것을 채택. (1) 원시 color/accent/500 (엔진에서 t=0 인 단계라 브랜드 그대로)
  *   (2) 시맨틱 accent/default 밝게 (3) 어둡게. 시맨틱 색만 고친 경우도 브랜드로 받음(엔진이 대비를 다시 맞추므로
  *   받은 색이 이미 읽기 기준이면 그대로 쓰이고, 아니면 어둡게 밀려 쓰임). 램프의 다른 단계나 accent/soft 등만 고친 것은 무시
+ * - secondary: 시맨틱 secondary/default 밝게, 어둡게 순으로 첫 번째로 바뀐 것을 채택(램프가 없어 시맨틱 색이 기준)
  * - radius: size/radius 1~4, panel 을 0~24 후보에 하나씩 돌려 가장 가까운 정수
  * - scale: size/text 크기들을 80~130 후보 배율에 돌려 가장 가까운 정수(반올림 때문에 한 단계 크기만으로는 모호)
  * - density: size/control-h 에 가장 가까운 compact, regular, airy
@@ -204,6 +206,14 @@ export function dialsFromFigma(values, base) {
       if (score < bestScore) [best, bestScore] = [c, score];
     }
     next[dial] = best;
+  }
+  // 보조 색을 안 정한 상태(브랜드를 따라감)에서 브랜드만 고치면 보조 변수도 같이 바뀌어 오므로, 새 브랜드가 만드는 값과 같으면 무시
+  const followed = flattenSpec(toFigmaSpec(next, "x"));
+  for (const k of ["secondary/default", "dark/secondary/default"]) {
+    if (changed(k) && !same(values[k], followed[k]) && HEX.test(String(values[k]).toLowerCase())) {
+      next.secondary = String(values[k]).toLowerCase();
+      break;
+    }
   }
   return next;
 }

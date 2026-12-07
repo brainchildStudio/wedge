@@ -5,7 +5,7 @@
 ## 먼저 읽을 것
 
 - [DESIGN.md](DESIGN.md): 토큰 사용 규칙, 깊이와 빛, 글꼴, 문구 규칙
-- [tokens/tokens.json](tokens/tokens.json): 토큰 다이얼(브랜드 색, 중성색, 반경, 글자 크기 배율, 밀도)
+- [tokens/tokens.json](tokens/tokens.json): 토큰 다이얼(브랜드 색, 보조 색, 중성색, 반경, 글자 크기 배율, 밀도)
 - [src/tokens.css](src/tokens.css): 생성된 토큰 CSS. 이름 확인용이고 직접 고치지 않음
 - [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나. `meta.next` 는 `"id"` 또는 `{ to: "id", when: "조건 문구" }`
 - [reviews/](reviews/): 리뷰 댓글. `reviews/<화면 id>/<시각>.json` 파일 하나씩
@@ -16,7 +16,7 @@
 
 ## 규칙
 
-- color/token-only: 색은 CSS 변수 토큰으로만 사용
+- color/token-only: 색은 CSS 변수 토큰으로만 사용. 주색 `--accent-*`(주 버튼, 포커스, 스위치, 입력 포커스)와 보조 색 `--secondary-*`(`tonal` 버튼, 칩 선택, 탭 지시선, 링크)는 역할로 나눔
 - space/scale: 간격은 `--space-*` 단계만 사용
 - type/scale: 글자 크기는 `--text-*` 단계만 사용
 - touch/min-44: 누르는 것은 높이 44px 이상
