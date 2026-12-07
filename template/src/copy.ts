@@ -944,3 +944,5 @@ const en: typeof ko = {
 
 export const t = config.lang === "en" ? en : ko;
 export const studioName: string = config.name;
+// 날짜·시간 표기는 브라우저 언어가 아니라 앱 언어를 따름
+export const locale: string = config.lang === "en" ? "en-US" : "ko-KR";

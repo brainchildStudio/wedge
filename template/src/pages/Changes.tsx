@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { t } from "../copy";
+import { locale, t } from "../copy";
 import { screens } from "../screens";
 import { changes, hasGit, type Change, type TokenChange } from "../changes";
 import { Chip, EmptyState } from "../components";
@@ -15,9 +15,9 @@ const dayKey = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 };
-const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric" });
-const weekday = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: "long" });
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString(locale, { month: "long", day: "numeric" });
+const weekday = (iso: string) => new Date(iso).toLocaleDateString(locale, { weekday: "long" });
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
 
 const isColor = (v: unknown): v is string => typeof v === "string" && v.startsWith("#") && [4, 5, 7, 9].includes(v.length);
 

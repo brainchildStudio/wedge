@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { t } from "../copy";
+import { locale, t } from "../copy";
 import { screens } from "../screens";
 import { canResolve, resolveReview, reviewsOf, saveReview, type SaveResult } from "../reviews";
 import { Button, Chip, EmptyState, Input } from "../components";
@@ -16,7 +16,7 @@ const hashOf = (id: string, frame: FrameKind) => `#/review/${id}${frame === "pc"
 
 const HIT = 18; // 핀을 눌렀다고 보는 거리(화면 픽셀)
 const round = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000;
-const shortDate = (at: string) => new Date(at).toLocaleDateString(undefined, { month: "numeric", day: "numeric" });
+const shortDate = (at: string) => new Date(at).toLocaleDateString(locale, { month: "numeric", day: "numeric" });
 
 // 화면 위를 눌러 핀을 놓고 댓글을 남김. 핀과 목록이 서로 강조됨. 저장 결과는 길에 따라 다르게 안내
 export default function Review() {

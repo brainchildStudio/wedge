@@ -66,7 +66,8 @@
   .ch-val { white-space: nowrap; }
 }
 @media (min-width: 52rem) {
-  .ch-day { grid-template-columns: 8rem minmax(0, 1fr); align-items: start; }
+  .ch-day { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: start; }
+  .ch-day-label span { white-space: nowrap; }
   .ch-day-label { position: sticky; top: var(--space-4); flex-direction: column; align-items: flex-start; gap: var(--space-1); padding-top: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) {
