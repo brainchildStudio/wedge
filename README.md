@@ -30,7 +30,6 @@ Options: `--yes --name "My Design" --color "#4f46e5" --secondary "#ec4899" --lan
 Requires Node 20+ and pnpm.
 
 - Site: https://wedge.brainchild.studio
-- Docs: https://brainchild.studio/docs
 
 ## Develop
 

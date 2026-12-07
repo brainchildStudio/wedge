@@ -46,7 +46,6 @@ a{color:inherit}
 .lang{display:flex;border:1px solid var(--line2);border-radius:999px;padding:3px}
 .lang button{font:600 12px var(--f);color:var(--ink2);background:none;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:28px}
 .lang button[aria-pressed=true]{background:var(--ink);color:#0a0a08}
-.soon{display:inline-flex;align-items:center;font:600 12px var(--f);color:var(--bt);border:1px solid rgba(106,120,255,.45);border-radius:999px;padding:3px 10px;white-space:nowrap}
 
 /* 첫 화면 */
 .pin{position:relative}
@@ -60,6 +59,7 @@ h1 em{font-style:normal;color:var(--gh)}
 .cmd code{font:500 16px var(--m);padding:15px 20px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid var(--line2);color:var(--ink)}
 .cmd code b{color:var(--bt);font-weight:500}
 .sub{margin-top:16px;font-size:14px;color:var(--ink3)}
+.sub a,.final .note a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}.sub a:hover,.final .note a:hover{color:var(--ink)}
 
 .stage{position:relative;height:640px;perspective:1800px}
 /* 빛 번짐은 이 한 곳 */
@@ -253,8 +253,8 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
     <p class="eyebrow">npm create wedge</p>
     <h1 data-t data-en="A design workspace<br>your team and <em>AI</em> both read">AI가 바로 읽고 고치는<br>팀의 <em>디자인 작업 웹</em></h1>
     <p class="lead" data-t data-en="One command sets up tokens, components, screens, flows, a change log and reviews in one place. The code is the source of truth, so AI reads it and edits it directly.">명령 한 줄로 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰를 한곳에 세움. 화면의 정본이 코드라서 AI가 읽고 그대로 고침.</p>
-    <div class="cmd"><code><b>npm create</b> wedge my-design</code><span class="soon" data-t data-en="Coming soon">곧 공개</span></div>
-    <p class="sub" data-t data-en="Install opens with the public release.">설치는 공개와 함께 열림.</p>
+    <div class="cmd"><code><b>npm create</b> wedge my-design</code></div>
+    <p class="sub"><span data-t data-en="Needs Node 20+ and pnpm.">Node 20 이상, pnpm 필요.</span> <a href="https://github.com/brainchildStudio/wedge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
     <ol class="fx-steps" id="fxsteps" aria-label="세 걸음" data-label-en="Three steps">
       <li class="s on"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln"><i></i></li>
       <li class="s on"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln"><i></i></li>
@@ -350,8 +350,8 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
   <h2 data-t data-en="Start with one line">한 줄로 시작</h2>
   <p class="fstory" data-t data-en="Potters wedge the clay before they shape it. Set tokens and rules before screens.">빚기 전에 흙부터 고르듯, 화면 전에 토큰과 규칙부터.</p>
   <ol class="endsteps" aria-label="세 걸음" data-label-en="Three steps"><li class="s"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Review">리뷰</span></li></ol>
-  <div class="cmd"><code id="endcmd"><b>npm create</b> wedge my-design</code><button class="copy" id="copy" type="button" aria-live="polite"><span class="c1" data-t data-en="Copy">복사</span><span class="c2" data-t data-en="Copied">복사됨</span></button><span class="soon" data-t data-en="Coming soon">곧 공개</span></div>
-  <p class="note" data-t data-en="Opens to the public soon. Install is available then.">설치는 공개와 함께 열림.</p>
+  <div class="cmd"><code id="endcmd"><b>npm create</b> wedge my-design</code><button class="copy" id="copy" type="button" aria-live="polite"><span class="c1" data-t data-en="Copy">복사</span><span class="c2" data-t data-en="Copied">복사됨</span></button></div>
+  <p class="note"><span data-t data-en="Open source, MIT.">오픈 소스, MIT.</span> <a href="https://github.com/brainchildStudio/wedge" target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a href="https://www.npmjs.com/package/create-wedge" target="_blank" rel="noopener noreferrer">npm ↗</a></p>
 </div></div></section>
 </main>
 
