@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type NavKey = "home" | "tokens" | "components" | "screens" | "flows" | "changes" | "review" | "rules";
+export type NavKey = "home" | "tokens" | "components" | "screens" | "flows" | "changes" | "review" | "figma" | "rules";
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -17,6 +17,7 @@ export const nav: { key: NavKey; icon: ReactNode }[] = [
   { key: "flows", icon: <Icon><rect x="3" y="4" width="6" height="5" rx="1.5" /><rect x="15" y="4" width="6" height="5" rx="1.5" /><rect x="9" y="15" width="6" height="5" rx="1.5" /><path d="M6 9v2h12V9M12 11v4" /></Icon> },
   { key: "changes", icon: <Icon><circle cx="12" cy="12" r="3" /><path d="M3 12h6M15 12h6" /></Icon> },
   { key: "review", icon: <Icon><path d="M5 5h14v10H10l-5 4z" /></Icon> },
+  { key: "figma", icon: <Icon><path d="M5 8h13l-3-3M19 16H6l3 3" /></Icon> },
   { key: "rules", icon: <Icon><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></Icon> },
 ];
 

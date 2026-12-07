@@ -9,11 +9,12 @@ import Screens from "./pages/Screens";
 import Flows from "./pages/Flows";
 import Changes from "./pages/Changes";
 import Review from "./pages/Review";
+import Figma from "./pages/Figma";
 import Rules from "./pages/Rules";
 import tokenIndex from "./tokens.index.json";
 import lintResult from "./lint.result.json";
 
-const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, flows: Flows, changes: Changes, review: Review, rules: Rules };
+const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, flows: Flows, changes: Changes, review: Review, figma: Figma, rules: Rules };
 
 // 주소는 #/<화면>/<하위 경로>. 첫 조각으로 화면을 정하고, 하위 경로는 각 화면이 읽음
 const current = (): NavKey => {

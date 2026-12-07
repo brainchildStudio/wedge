@@ -69,3 +69,14 @@ __NAME__ 의 디자인 규칙. 화면을 만들거나 고치는 사람과 AI 는
 - 한 화면 안에서 말투를 섞지 않음
 - 긴 줄표(em-dash)는 코드, 주석, 문서 어디에도 쓰지 않음. 쉼표, 하이픈, 괄호로 대체
 - 가짜 숫자와 가짜 이름만 사용
+
+## 7. 피그마
+
+다이얼을 Figma 변수로 보내고, Figma 에서 고친 값을 다이얼로 되돌림. 웨지는 실행할 스크립트와 결과 해석만 만들고, Figma 쪽 실행은 사람이 Figma MCP 의 `use_figma` 로 함.
+
+- 순서: (1) Figma MCP 연결, 대상 파일 열기 (2) `pnpm figma push` 로 만든 `figma/push.js` 를 `use_figma` 에 붙여 실행(같은 이름이 있으면 값만 갱신) (3) Figma 에서 변수 값 수정 (4) `pnpm figma pull` 의 `figma/pull.js` 를 실행해 받은 JSON 을 `figma/received.json` 으로 저장 (5) `pnpm figma read figma/received.json --write`. 앱의 피그마 메뉴도 같은 일
+- 컬렉션 셋(무료 플랜은 모드가 하나라 밝게와 어둡게를 나눔): `<이름> 원시`(색 램프 `color/accent/50..900`, `color/neutral/*`, `size/space/*`, `size/radius/*`, `size/text/*`, `size/control-h`), `<이름> 밝게`와 `<이름> 어둡게`(시맨틱 색 `surface/*`, `text/*`, `border/*`, `accent/*`, `danger/*`. 램프와 같은 값이면 별칭). 변수마다 코드 구문에 css 이름(`var(--accent-default)`)
+- 되돌리는 규칙: brand 는 첫 번째로 바뀐 것을 채택(원시 `color/accent/500`, 시맨틱 `accent/default` 밝게, 어둡게 순. 시맨틱 색만 고쳐도 brand 로 받음). radius, scale, density, neutral 은 그 다이얼이 만드는 변수들을 후보 값으로 엔진에 돌려 가장 가까운 것. 램프의 다른 단계, `accent/soft` 같은 파생 색만 고친 것은 무시(다이얼로 표현되지 않음)
+- 되돌린 값도 저장은 `tokens/tokens.json` 의 다이얼로만. 색을 코드에 직접 쓰지 않음
+- Figma 에 Pretendard 가 없을 수 있음. 글꼴은 변수로 보내지 않고 코드(`--font-sans`)가 정함
+- 컴포넌트 캡처(명세만, 스크립트 없음): 개발 서버를 띄우고 Figma MCP 의 `generate_figma_design` 으로 `#/components` 주소를 캡처해 파일에 넣음. 컴포넌트 페이지는 상태별 견본이 한 화면에 있어 캡처 한 번으로 모임

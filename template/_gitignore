@@ -6,3 +6,5 @@ src/tokens.css
 src/tokens.index.json
 src/lint.result.json
 src/changes.result.json
+# 피그마 왕복 생성물(pnpm figma). 받은 json 은 figma/received.json 에 저장
+figma/

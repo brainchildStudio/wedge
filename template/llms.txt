@@ -10,6 +10,7 @@
 - [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나. `meta.next` 는 `"id"` 또는 `{ to: "id", when: "조건 문구" }`
 - [reviews/](reviews/): 리뷰 댓글. `reviews/<화면 id>/<시각>.json` 파일 하나씩
 - `src/changes.result.json`: git log 에서 만든 변경 기록 생성물, 직접 고치지 않음
+- [scripts/figma-engine.mjs](scripts/figma-engine.mjs): 다이얼과 Figma 변수의 왕복(`pnpm figma`). 값은 Figma 에서 고쳐도 최종 저장은 다이얼로만
 
 ## 규칙
 

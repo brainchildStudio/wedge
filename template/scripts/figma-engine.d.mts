@@ -1,0 +1,12 @@
+import type { Dials } from "./tokens-engine.mjs";
+export type FigmaVar = { name: string; css: string; type: "COLOR" | "FLOAT"; value: string | number; alias?: string; scopes: string[] };
+export type FigmaCollection = { kind: "prim" | "light" | "dark"; name: string; mode: string; variables: FigmaVar[] };
+export type FigmaSpec = { name: string; lang: "ko" | "en"; collections: FigmaCollection[] };
+export const KINDS: string[];
+export function keyOf(kind: string, name: string): string;
+export function toFigmaSpec(dials: Dials, name: string, lang?: string): FigmaSpec;
+export function flattenSpec(spec: FigmaSpec): Record<string, string | number>;
+export function figmaPushScript(spec: FigmaSpec): string;
+export function figmaPullScript(name: string): string;
+export function parseFigmaResult(text: string): Record<string, string | number>;
+export function dialsFromFigma(values: Record<string, string | number>, base: Dials): Dials;

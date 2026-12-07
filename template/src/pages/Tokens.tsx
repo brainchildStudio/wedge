@@ -34,7 +34,7 @@ const CONTRAST: { id: keyof typeof c.color.contrast.rows; light: string; dark: s
 
 const NAV = ["color", "type", "space", "shape"] as const;
 
-const copyText = async (text: string) => {
+export const copyText = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
     return true;

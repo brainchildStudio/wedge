@@ -20,6 +20,12 @@ const SPACES = [4, 8, 12, 16, 24, 32, 48, 64];
 
 export const AA = 4.5;
 
+// 두 다이얼 묶음의 차이: [{ dial, from, to }]
+export const diffDials = (before, after) =>
+  [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]))
+    .map((k) => ({ dial: k, from: before[k] ?? null, to: after[k] ?? null }));
+
 export function parseHex(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) throw new Error(`hex 가 아님: ${hex}`);

@@ -157,3 +157,72 @@ test("reviews-plugin: id 검사와 댓글 만들기", async () => {
   assert.equal(buildReview({ ...base, text: "  " }), null);
   assert.equal(buildReview({ ...base, x: "1" }), null);
 });
+
+test("figma-engine: 다이얼 -> spec -> 값 -> 다이얼 왕복", async () => {
+  const { toFigmaSpec, flattenSpec, dialsFromFigma } = await import("../template/scripts/figma-engine.mjs");
+  const base = { brand: "#000000", neutral: "cool", radius: 10, scale: 100, density: "regular" };
+  for (const brand of ["#4f46e5", "#ffe14d", "#ff5500", "#222222"])
+    for (const neutral of ["cool", "neutral", "warm"])
+      for (const radius of [0, 6, 13, 24])
+        for (const scale of [80, 93, 107, 130])
+          for (const density of ["compact", "regular", "airy"]) {
+            const d = { brand, neutral, radius, scale, density };
+            assert.deepEqual(dialsFromFigma(flattenSpec(toFigmaSpec(d, "D")), base), d, JSON.stringify(d));
+          }
+  const s = toFigmaSpec(base, "Demo");
+  assert.deepEqual(s.collections.map((c) => c.name), ["Demo 원시", "Demo 밝게", "Demo 어둡게"]);
+  assert.deepEqual(toFigmaSpec(base, "Demo", "en").collections.map((c) => c.name), ["Demo Primitives", "Demo Light", "Demo Dark"]);
+  assert.ok(s.collections[1].variables.every((v) => v.css.startsWith("--") && v.scopes.length));
+  assert.ok(s.collections[1].variables.some((v) => v.alias));
+});
+
+test("figma-engine: 값 하나만 고치면 그 다이얼만 바뀜", async () => {
+  const { toFigmaSpec, flattenSpec, dialsFromFigma, parseFigmaResult } = await import("../template/scripts/figma-engine.mjs");
+  const base = { brand: "#4f46e5", neutral: "warm", radius: 10, scale: 100, density: "regular" };
+  const vals = flattenSpec(toFigmaSpec(base, "D"));
+  assert.deepEqual(dialsFromFigma({ ...vals, "size/radius/2": 16, "size/radius/4": 32, "size/radius/1": 8, "size/radius/3": 24, "size/radius/panel": 22 }, base), { ...base, radius: 16 });
+  // 실제 Figma 왕복(12-07)에서 디자이너처럼 한 단계만 고친 경우
+  assert.deepEqual(dialsFromFigma({ ...vals, "size/radius/2": 14 }, base), { ...base, radius: 14 });
+  assert.deepEqual(dialsFromFigma({ ...vals, "size/text/md": 18 }, base).scale > 100, true);
+  assert.deepEqual(dialsFromFigma({ ...vals, "size/control-h": 52 }, base).density !== "regular", true);
+  assert.deepEqual(dialsFromFigma({ ...vals, "color/accent/500": "#ff0000" }, base), { ...base, brand: "#ff0000" });
+  assert.deepEqual(dialsFromFigma({ ...vals, "accent/default": "#0a5c2e" }, base), { ...base, brand: "#0a5c2e" }); // 시맨틱 색만 고쳐도 brand
+  assert.deepEqual(dialsFromFigma({ ...vals, "color/accent/300": "#ff0000", "accent/soft": "#ffffff" }, base), base); // 파생 값은 무시
+  assert.deepEqual(dialsFromFigma({}, base), base);
+  assert.deepEqual(parseFigmaResult(JSON.stringify({ result: vals })), vals);
+  assert.throws(() => parseFigmaResult("{\"a\":1}"), /pull/);
+});
+
+test("figma 스크립트는 async 함수 본문으로 문법이 맞음", async () => {
+  const { toFigmaSpec, figmaPushScript, figmaPullScript } = await import("../template/scripts/figma-engine.mjs");
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const spec = toFigmaSpec({ brand: "#4f46e5", neutral: "warm", radius: 10, scale: 100, density: "regular" }, "Demo \"q\"");
+  for (const src of [figmaPushScript(spec), figmaPullScript("Demo \"q\"")]) assert.doesNotThrow(() => new AsyncFunction("figma", src));
+  assert.match(figmaPushScript(spec), /createVariableCollection/);
+});
+
+test("figma CLI: push, pull, read(--write)", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#4f46e5", lang: "ko" });
+  const run = (...a) => execFileSync("node", ["scripts/figma.mjs", ...a], { cwd: d, encoding: "utf8" });
+  assert.match(run("push"), /컬렉션 3개/);
+  for (const f of ["figma/push.js", "figma/spec.json"]) assert.ok(existsSync(join(d, f)), f);
+  run("pull");
+  assert.match(read(d, "figma/pull.js"), /Acme/);
+  const vals = Object.fromEntries(Object.entries(JSON.parse(read(d, "figma/spec.json")).collections.flatMap((c) => c.variables.map((v) => [(c.kind === "dark" ? "dark/" : "") + v.name, v.value]))));
+  vals["size/radius/2"] = 16;
+  vals["size/radius/1"] = 8;
+  vals["size/radius/3"] = 24;
+  vals["size/radius/4"] = 32;
+  vals["size/radius/panel"] = 22;
+  writeFileSync(join(d, "figma/received.json"), JSON.stringify(vals));
+  assert.match(run("read", "figma/received.json"), /radius: 10 -> 16/);
+  assert.equal(JSON.parse(read(d, "tokens/tokens.json")).dials.radius, 10);
+  run("read", "figma/received.json", "--write");
+  assert.equal(JSON.parse(read(d, "tokens/tokens.json")).dials.radius, 16);
+  assert.match(read(d, ".gitignore"), /^figma\/$/m);
+  assert.equal(JSON.parse(read(d, "package.json")).scripts.figma, "node scripts/figma.mjs");
+  const bad = spawnSync("node", ["scripts/figma.mjs", "read", "package.json"], { cwd: d, encoding: "utf8" });
+  assert.equal(bad.status, 1);
+  rmSync(d, { recursive: true });
+});

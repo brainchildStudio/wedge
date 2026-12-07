@@ -7,6 +7,7 @@ __NAME__ design workspace. Vite + React + TypeScript, pnpm.
 - `pnpm dev`: generate tokens and start the dev server
 - `pnpm build`: generate tokens, type-check, build
 - `pnpm tokens`: regenerate only `src/tokens.css` from `tokens/tokens.json`
+- `pnpm figma push | pull | read <received.json> [--write]`: scripts and parsing for the Figma variable round trip (`figma/` is generated)
 
 ## Rules
 

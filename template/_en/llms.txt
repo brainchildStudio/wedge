@@ -10,6 +10,7 @@
 - [src/screens/](src/screens/): screen files, one screen per file. `meta.next` is `"id"` or `{ to: "id", when: "condition text" }`
 - [reviews/](reviews/): review comments, one file each at `reviews/<screen id>/<timestamp>.json`
 - `src/changes.result.json`: change log generated from git log, never edit it
+- [scripts/figma-engine.mjs](scripts/figma-engine.mjs): round trip between dials and Figma variables (`pnpm figma`). Even if values are edited in Figma, the final save is only through the dials
 
 ## Rules
 

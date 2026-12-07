@@ -12,3 +12,4 @@ pnpm dev
 - Flows: built from each screen `meta.next`. Changes: `pnpm dev` and `pnpm build` generate `src/changes.result.json` from git log
 - Review: comments are one file each at `reviews/<screen id>/<timestamp>.json` (saved directly in `pnpm dev`, opened as a GitHub new file for a PR in the deployed build)
 - Rules: `DESIGN.md`, `llms.txt`, `AGENTS.md`
+- Figma: `pnpm figma push` writes `figma/push.js` and `pnpm figma pull` writes `figma/pull.js`. A person pastes them into `use_figma` of the Figma MCP, saves the returned JSON as `figma/received.json`, and applies it with `pnpm figma read figma/received.json --write` (the Figma menu in the app does the same). The collection set is `<name> Primitives`, `<name> Light`, `<name> Dark`

@@ -4,3 +4,5 @@ export function buildTokens(dials: Dials, scope?: string): {
   index: { name: string; group: string; light?: string; dark?: string; value?: string }[];
   contrasts: Record<string, number>;
 };
+export type DialChange = { dial: string; from: unknown; to: unknown };
+export function diffDials(before: Record<string, unknown>, after: Record<string, unknown>): DialChange[];

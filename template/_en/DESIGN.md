@@ -69,3 +69,14 @@ Rounded panels float above a floor. Depth comes from surface brightness steps an
 - Keep one voice within a screen
 - No em-dashes in code, comments or docs. Use commas, hyphens or parentheses
 - Use fake numbers and fake names only
+
+## 7. Figma
+
+Send the dials to Figma variables, then bring values edited in Figma back to the dials. Wedge only makes the script to run and the parsing of the result. A person runs the Figma side with `use_figma` of the Figma MCP.
+
+- Steps: (1) connect the Figma MCP and open the target file (2) run `figma/push.js` from `pnpm figma push` in `use_figma` (existing names only get new values) (3) edit variable values in Figma (4) run `figma/pull.js` from `pnpm figma pull` and save the returned JSON as `figma/received.json` (5) `pnpm figma read figma/received.json --write`. The Figma menu in the app does the same
+- Collection set (the free plan has one mode, so Light and Dark are split): `<name> Primitives` (color ramps `color/accent/50..900`, `color/neutral/*`, `size/space/*`, `size/radius/*`, `size/text/*`, `size/control-h`), `<name> Light` and `<name> Dark` (semantic colors `surface/*`, `text/*`, `border/*`, `accent/*`, `danger/*`, aliased to a ramp when equal). Each variable carries its css name (`var(--accent-default)`) as code syntax
+- Reverse rules: brand takes the first changed value (primitive `color/accent/500`, then semantic `accent/default` Light, then Dark, so editing only a semantic color is accepted as brand). radius, scale, density and neutral run candidates through the engine for the variables that dial makes and pick the closest. Edits to other ramp steps or derived colors such as `accent/soft` are ignored (no dial expresses them)
+- Reversed values are still saved only through the dials in `tokens/tokens.json`. Never write colors in code
+- Figma may not have Pretendard. Fonts are not sent as variables, code (`--font-sans`) decides
+- Component capture (spec only, no script): start the dev server and capture the `#/components` address with `generate_figma_design` of the Figma MCP into the file. The components page holds the state samples on one screen, so one capture gathers them

@@ -8,6 +8,7 @@ __NAME__ 디자인 작업 웹. Vite + React + TypeScript, 패키지 매니저는
 - `pnpm build`: 토큰 생성, 타입 검사, 빌드
 - `pnpm lint`: src 의 CSS, TSX 에서 토큰 밖 값(hex, rgb, px 등) 검사. 0 이어야 함
 - `pnpm tokens`: `tokens/tokens.json` 에서 `src/tokens.css` 만 다시 생성
+- `pnpm figma push | pull | read <받은.json> [--write]`: Figma 변수 왕복용 스크립트와 해석(`figma/` 는 생성물)
 
 ## 지킬 것
 

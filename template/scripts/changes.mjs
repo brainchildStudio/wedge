@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { diffDials } from "./tokens-engine.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "src/changes.result.json");
@@ -19,11 +20,7 @@ const dials = (rev) => {
   }
 };
 
-// 두 다이얼 묶음의 차이: [{ dial, from, to }]
-export const diffDials = (before, after) =>
-  [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]))
-    .map((k) => ({ dial: k, from: before[k] ?? null, to: after[k] ?? null }));
+export { diffDials };
 
 // 화면 파일 이름(확장자 뺀 것)이 화면 id. css 와 하위 폴더는 화면이 아님
 export const screenIds = (files) => [...new Set(files.filter((f) => /^src\/screens\/[^/]+\.tsx$/.test(f)).map((f) => f.slice("src/screens/".length, -".tsx".length)))];
