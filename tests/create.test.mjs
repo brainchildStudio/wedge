@@ -226,3 +226,115 @@ test("figma CLI: push, pull, read(--write)", () => {
   assert.equal(bad.status, 1);
   rmSync(d, { recursive: true });
 });
+
+// ---- M4 연결 ----
+const M = await import("../template/scripts/measure-dials.mjs");
+const fake = (over = {}) => ({
+  controls: [
+    { kind: "button", w: 120, h: 52, radius: 12, bg: "rgb(79, 70, 229)", fg: "rgb(255, 255, 255)" },
+    { kind: "input", w: 240, h: 52, radius: 12, bg: null, fg: "rgb(20, 20, 20)" },
+  ],
+  cards: [{ w: 300, h: 200, radius: 12 }],
+  links: [{ color: "rgb(79, 70, 229)", len: 40 }],
+  bg: { "rgb(250, 248, 244)": 100000 },
+  bodySize: { 16: 500 },
+  ...over,
+});
+
+test("measure: 다이얼 추정기(가짜 재기 결과 -> 기대 다이얼)", () => {
+  const { dials, rows } = M.estimateDials(fake(), { brand: "#000000", neutral: "cool", radius: 8, scale: 100, density: "regular" });
+  assert.deepEqual(dials, { brand: "#4f46e5", neutral: "warm", radius: 12, scale: 100, density: "airy" });
+  assert.equal(rows.length, 5);
+  assert.ok(rows.every((r) => r.reason));
+  assert.equal(M.estimateNeutral(fake({ bg: { "rgb(244, 246, 250)": 1 } })).value, "cool");
+  assert.equal(M.estimateNeutral(fake({ bg: { "rgb(240, 240, 240)": 1 } })).value, "neutral");
+  assert.equal(M.estimateRadius(fake({ controls: [{ h: 40, radius: 999 }], cards: [] })).value, 24);
+  assert.equal(M.estimateRadius(fake({ controls: [{ h: 40, radius: 0 }], cards: [{ radius: 0 }] })).value, 0);
+  assert.equal(M.estimateScale(fake({ bodySize: { 14: 10 } })).value, 88);
+  assert.equal(M.estimateScale(fake({ bodySize: { 30: 10 } })).value, 130);
+  assert.equal(M.estimateDensity(fake({ controls: [{ h: 32 }] })).value, "regular"); // 44px 규칙 때문에 compact 는 제안하지 않음
+  assert.equal(M.estimateDensity(fake({ controls: [{ h: 44 }] })).value, "regular");
+});
+
+test("measure: 채도 있는 색이 없으면 기존 값 유지, 링크 색은 버튼이 없을 때 후보", () => {
+  const cur = { brand: "#123456", neutral: "neutral", radius: 8, scale: 100, density: "regular" };
+  const none = M.estimateDials({ controls: [], cards: [], links: [], bg: {}, bodySize: {} }, cur);
+  assert.deepEqual(none.dials, cur);
+  assert.equal(M.estimateBrand(fake({ controls: [{ h: 40, radius: 4, bg: "rgb(240,240,240)" }] })).value, "#4f46e5");
+});
+
+test("ko 생성: 스킬 여섯이 .claude, .agents 에 복사됨, 도구 파일, reference 비어 있음", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  const names = ["copy-measured-values", "headless-check", "look-first", "one-screen-one-agent", "samples-first", "screen-copy-ko"];
+  for (const n of names) for (const root of [".claude", ".agents"]) assert.ok(existsSync(join(d, root, "skills", n, "SKILL.md")), `${root}/${n}`);
+  for (const f of ["scripts/measure.mjs", "scripts/measure-dials.mjs", "scripts/tone.mjs", "scripts/tone/tone.cjs", "scripts/tone/rules.cjs", "scripts/shots.mjs", "scripts/browser.mjs", "src/request.ts"])
+    assert.ok(existsSync(join(d, f)), f);
+  assert.equal(JSON.parse(read(d, "studio.config.json")).reference, "");
+  assert.match(read(d, "AGENTS.md"), /pnpm tone/);
+  assert.match(read(d, ".gitignore"), /tone\.result\.json/);
+  assert.match(read(d, ".gitignore"), /shots\//);
+  rmSync(d, { recursive: true });
+});
+
+test("Tone: 템플릿 ko 기본 문구는 0건, 나쁜 문구는 잡음", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  const r = spawnSync("node", ["scripts/tone.mjs", "--out", "src/tone.result.json"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const res = JSON.parse(read(d, "src/tone.result.json"));
+  assert.equal(res.na, false);
+  assert.equal(res.items.length, 0, JSON.stringify(res.items.slice(0, 3)));
+  assert.ok(res.checked > 50);
+  const copy = read(d, "src/copy.ts");
+  writeFileSync(join(d, "src/copy.ts"), copy.replace(/(const ko = \{)/, '$1\n  // x\n'));
+  writeFileSync(join(d, "src/screens/bad.tsx"), 'export const meta = { id: "bad", name: "bad", next: [] };\nexport default function Bad() { return <button>저장하세요</button>; }\n');
+  const r2 = spawnSync("node", ["scripts/tone.mjs", "--out", "src/tone.result.json"], { cwd: d, encoding: "utf8" });
+  assert.notEqual(r2.status, 0);
+  assert.ok(JSON.parse(read(d, "src/tone.result.json")).items.length > 0);
+  const soft = spawnSync("node", ["scripts/tone.mjs", "--out", "src/tone.result.json", "--soft"], { cwd: d, encoding: "utf8" });
+  assert.equal(soft.status, 0);
+  rmSync(d, { recursive: true });
+});
+
+test("en 생성: screen-copy-ko 와 tone 규칙이 없고 tone 은 꺼짐", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#112233", lang: "en" });
+  for (const root of [".claude", ".agents"]) {
+    assert.ok(!existsSync(join(d, root, "skills", "screen-copy-ko")), root);
+    assert.ok(existsSync(join(d, root, "skills", "headless-check", "SKILL.md")), root);
+  }
+  assert.ok(!existsSync(join(d, "scripts/tone")));
+  const r = spawnSync("node", ["scripts/tone.mjs", "--out", "src/tone.result.json"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /not applicable/);
+  assert.equal(JSON.parse(read(d, "src/tone.result.json")).na, true);
+  assert.match(read(d, "src/copy.ts"), /pnpm lint and pnpm shots/);
+  rmSync(d, { recursive: true });
+});
+
+test("요청문: 열린 리뷰 댓글, 앞뒤 화면, 확인 줄을 한 곳에서 만듦", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko" });
+  const req = read(d, "src/request.ts");
+  assert.match(req, /reviewsOf\(id\)\.filter\(\(c\) => !c\.resolved\)/);
+  assert.match(req, /edges\.filter/);
+  assert.match(read(d, "src/copy.ts"), /pnpm lint, pnpm tone, pnpm shots \$\{id\} 통과/);
+  for (const f of ["src/pages/Home.tsx", "src/pages/Screens.tsx"]) {
+    assert.match(read(d, f), /buildRequest\(id, ask\)/);
+    assert.doesNotMatch(read(d, f), /home\.template/);
+  }
+  rmSync(d, { recursive: true });
+});
+
+test("--from: reference 기록, 끝에 measure 안내, 잘못된 주소는 거절", () => {
+  const d = join(tmp(), "out");
+  scaffold({ target: d, name: "Acme", color: "#12a871", lang: "ko", from: "https://example.com/a?b=1" });
+  assert.equal(JSON.parse(read(d, "studio.config.json")).reference, "https://example.com/a?b=1");
+  assert.throws(() => scaffold({ target: join(tmp(), "o"), name: "A", color: "#000000", lang: "ko", from: "javascript:alert(1)" }), /--from/);
+  assert.throws(() => scaffold({ target: join(tmp(), "o"), name: "A", color: "#000000", lang: "ko", from: 'https://a.com/"x' }), /--from/);
+  const r = spawnSync("node", [CLI, join(tmp(), "cli"), "--yes", "--from", "https://example.com"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /pnpm measure https:\/\/example\.com --write/);
+  rmSync(d, { recursive: true });
+});

@@ -11,6 +11,7 @@ import Changes from "./pages/Changes";
 import Review from "./pages/Review";
 import Figma from "./pages/Figma";
 import Rules from "./pages/Rules";
+import { screens } from "./screens";
 import tokenIndex from "./tokens.index.json";
 import lintResult from "./lint.result.json";
 
@@ -20,6 +21,12 @@ const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tok
 const current = (): NavKey => {
   const k = location.hash.slice(2).split(/[/?]/)[0] as NavKey;
   return k in pages ? k : "home";
+};
+
+// #/frame/<화면 id>: 앱 틀 없이 화면 하나만 그림(pnpm shots 가 캡처할 때 씀)
+const frameOf = (hash: string) => {
+  const m = /^#\/frame\/([^/?]+)/.exec(hash);
+  return m ? screens.find((s) => s.meta.id === m[1]) : undefined;
 };
 
 // 옛 주소(?component=, ?screen=, ?frame=)를 새 해시 주소로 바꿔 줌
@@ -42,9 +49,11 @@ export default function App() {
   const [key, setKey] = useState<NavKey>(current);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(initialDark);
+  const [hash, setHash] = useState(location.hash);
 
   useEffect(() => {
     const on = () => {
+      setHash(location.hash);
       setKey(current());
       setOpen(false);
     };
@@ -63,6 +72,16 @@ export default function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
+
+  const framed = frameOf(hash);
+  if (framed) {
+    const Framed = framed.Component;
+    return (
+      <div className="frame-only" data-frame-ready>
+        <Framed />
+      </div>
+    );
+  }
 
   const Page = pages[key];
   return (

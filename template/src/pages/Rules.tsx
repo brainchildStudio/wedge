@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { studioName, t } from "../copy";
 import { Button } from "../components";
 import lintResult from "../lint.result.json";
+import toneResult from "../tone.result.json";
 import { copyText } from "./rules/copyText";
 import "./rules-page.css";
 
@@ -10,6 +11,9 @@ const docs = t.rules.docs;
 type Doc = (typeof docs)[number];
 type Lint = { total: number; byRule: Record<string, number>; ruleIds: string[]; items: { file: string; line: number; rule: string; text: string }[] };
 const lint = lintResult as Lint;
+type Tone = { na?: boolean; total: number; checked: number; byRule: Record<string, number>; ruleIds: string[]; items: { file: string; line: number; rule: string; hit: string; text: string }[] };
+const tone = toneResult as Tone;
+const showTone = !tone.na; // 한국어(ko) 생성물에서만 검사하고 보임
 
 const OVERVIEW = "overview";
 const order = [OVERVIEW, ...docs.map((d) => d.id)];
@@ -99,6 +103,37 @@ function LintPanel() {
   );
 }
 
+function TonePanel() {
+  const clean = tone.total === 0;
+  return (
+    <section className="rd-lint" data-clean={clean ? "" : undefined} aria-labelledby="s-tone">
+      <div className="rd-lint-top">
+        <div>
+          <h2 id="s-tone" className="rd-lint-h">{u.toneTitle}</h2>
+          <p className="rd-lint-num" aria-live="polite">
+            <span className="rd-dot" aria-hidden="true" />
+            {clean ? u.toneClean : u.toneFound(tone.total)}
+          </p>
+          <p className="rd-muted">{clean ? u.toneHintClean : u.toneHintFound} ({u.toneChecked(tone.checked)})</p>
+        </div>
+        <code className="rd-cmd">pnpm tone</code>
+      </div>
+      {!clean && (
+        <ul className="rd-viol">
+          {tone.items.slice(0, 8).map((v, i) => (
+            <li key={i}>
+              <code>{v.file}:{v.line}</code>
+              <span className="rd-viol-rule">{v.rule}</span>
+              <span className="rd-viol-text">{v.text}</span>
+            </li>
+          ))}
+          {tone.total > 8 && <li className="rd-muted">{u.toneMore(tone.total - 8)}</li>}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function Example({ kind, code }: { kind: "good" | "bad"; code: string }) {
   return (
     <figure className="rd-ex" data-kind={kind}>
@@ -126,7 +161,7 @@ export default function Rules() {
     () =>
       doc
         ? [{ id: "s-why", label: u.sWhy }, { id: "s-good", label: u.sGood }, { id: "s-bad", label: u.sBad }, { id: "s-check", label: u.sCheck }]
-        : [{ id: "s-lint", label: u.lintTitle }, { id: "s-ai", label: u.aiTitle }, { id: "s-all", label: u.all }],
+        : [{ id: "s-lint", label: u.lintTitle }, ...(showTone ? [{ id: "s-tone", label: u.toneTitle }] : []), { id: "s-ai", label: u.aiTitle }, { id: "s-all", label: u.all }],
     [doc],
   );
   const [on, setOn] = useState(toc[0].id);
@@ -239,6 +274,7 @@ export default function Rules() {
         ) : (
           <>
             <LintPanel />
+            {showTone && <TonePanel />}
             <section className="rd-sec rd-ai" aria-labelledby="s-ai">
               <h2 id="s-ai" className="rd-h2">{u.aiTitle}</h2>
               <p className="rd-body">{u.aiDesc}</p>

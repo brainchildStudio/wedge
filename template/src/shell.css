@@ -2,6 +2,9 @@
 
 .sr-only { position: absolute; width: var(--stroke-1); height: var(--stroke-1); margin: calc(var(--stroke-1) * -1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* #/frame/<화면 id>: 앱 틀 없이 화면만(헤드리스 캡처용). 화면 모음의 틀 안과 같은 면과 글자 */
+.frame-only { min-height: 100vh; background: var(--surface-canvas); color: var(--text-default); font-size: var(--text-md); }
+
 /* 바닥(가장 어두운 면) 위에 둥근 패널이 간격을 두고 떠 있는 틀 */
 .shell { min-height: 100vh; padding: var(--panel-gap); }
 .shell-main { display: contents; }

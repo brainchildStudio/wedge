@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../copy";
 import { edges, screens } from "../screens";
+import { buildRequest } from "../request";
 import { Button, Chip, EmptyState, Input } from "../components";
 import { FRAME_SIZE, ScaledFrame, type FrameKind } from "./screens/ScaledFrame";
 import { copyText } from "./screens/copyText";
@@ -49,7 +50,7 @@ export default function Screens() {
   }
 
   const { meta, file, Component, uses, tokens } = current;
-  const request = t.home.template(file, ask);
+  const request = buildRequest(id, ask);
   const nextScreens = edges.filter((e) => e.from === id).map((e) => screens.find((s) => s.meta.id === e.to)).filter((s) => !!s);
   const shownTokens = allTokens ? tokens : tokens.slice(0, TOKEN_LIMIT);
   const size = FRAME_SIZE[frame];

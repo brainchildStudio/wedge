@@ -10,6 +10,8 @@
 - [src/screens/](src/screens/): 화면 파일. 화면 하나는 파일 하나. `meta.next` 는 `"id"` 또는 `{ to: "id", when: "조건 문구" }`
 - [reviews/](reviews/): 리뷰 댓글. `reviews/<화면 id>/<시각>.json` 파일 하나씩
 - `src/changes.result.json`: git log 에서 만든 변경 기록 생성물, 직접 고치지 않음
+- [.claude/skills/](.claude/skills/): 작업 스킬(실측값 그대로, 헤드리스 확인, 먼저 보기, 화면 하나는 에이전트 하나, 샘플 먼저, 한국어 화면 문구). `.agents/skills/` 에도 같은 것
+- `pnpm measure`, `pnpm tone`, `pnpm shots`: 참고 사이트 실측, 말투 검사, 폰과 PC 캡처 검사
 - [scripts/figma-engine.mjs](scripts/figma-engine.mjs): 다이얼과 Figma 변수의 왕복(`pnpm figma`). 값은 Figma 에서 고쳐도 최종 저장은 다이얼로만
 
 ## 규칙
@@ -28,4 +30,4 @@
 
 1. DESIGN.md 와 이 파일을 읽음
 2. `src/screens/` 의 해당 화면 파일을 수정(새 화면이면 `example.tsx` 복사)
-3. `pnpm build` 로 통과 확인
+3. `pnpm lint`, `pnpm tone`, `pnpm shots <화면 id>`, `pnpm build` 로 통과 확인

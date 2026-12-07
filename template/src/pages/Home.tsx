@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { t } from "../copy";
 import { screens } from "../screens";
+import { buildRequest } from "../request";
+import { copyText } from "./screens/copyText";
 import tokenIndex from "../tokens.index.json";
 import { Button, Card, Input, Select } from "../components";
 import { navIcon, type NavKey } from "../nav";
@@ -9,28 +11,12 @@ const go = (k: NavKey) => {
   location.hash = k === "home" ? "/" : `/${k}`;
 };
 
-const copyText = async (text: string) => {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // http 같은 보안 없는 주소에서는 임시 입력칸으로 복사
-    const el = document.createElement("textarea");
-    el.value = text;
-    document.body.appendChild(el);
-    el.select();
-    const ok = document.execCommand("copy");
-    el.remove();
-    return ok;
-  }
-};
-
 export default function Home() {
   const [id, setId] = useState(screens[0]?.meta.id ?? "");
   const [ask, setAsk] = useState("");
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
   const file = screens.find((s) => s.meta.id === id)?.file ?? "";
-  const request = t.home.template(file, ask);
+  const request = buildRequest(id, ask);
   const h = t.home;
 
   const copy = async () => {

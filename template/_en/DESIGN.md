@@ -70,6 +70,8 @@ Rounded panels float above a floor. Depth comes from surface brightness steps an
 - No em-dashes in code, comments or docs. Use commas, hyphens or parentheses
 - Use fake numbers and fake names only
 
+- Tone checking is off in English apps
+
 ## 7. Figma
 
 Send the dials to Figma variables, then bring values edited in Figma back to the dials. Wedge only makes the script to run and the parsing of the result. A person runs the Figma side with `use_figma` of the Figma MCP.
@@ -80,3 +82,9 @@ Send the dials to Figma variables, then bring values edited in Figma back to the
 - Reversed values are still saved only through the dials in `tokens/tokens.json`. Never write colors in code
 - Figma may not have Pretendard. Fonts are not sent as variables, code (`--font-sans`) decides
 - Component capture (spec only, no script): start the dev server and capture the `#/components` address with `generate_figma_design` of the Figma MCP into the file. The components page holds the state samples on one screen, so one capture gathers them
+
+## 8. Measure and check
+
+- Estimates of `pnpm measure`: brand is the vivid color of buttons and links (area weighted), neutral is the weighted mean of r-b over low-chroma backgrounds (+2 or more warm, -2 or less cool), radius is the median of control and card radii (0 to 24, even), scale is the median body px over 16 (80 to 130), density is the median height of buttons and inputs (under 40 compact, 48 or more airy)
+- Measured values are still saved only through the dials in `tokens/tokens.json`
+- `pnpm shots` checks horizontal overflow, touch targets under 44px and text contrast under 4.5 at phone 390 and PC 1440. Any hit fails

@@ -8,3 +8,7 @@ src/lint.result.json
 src/changes.result.json
 # 피그마 왕복 생성물(pnpm figma). 받은 json 은 figma/received.json 에 저장
 figma/
+src/tone.result.json
+# 헤드리스 확인(pnpm shots)과 재기(pnpm measure) 산출물
+shots/
+measure/

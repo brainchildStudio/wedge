@@ -1,1 +1,1 @@
-{ "name": "__NAME__", "lang": "__LANG__", "repo": "__REPO__", "branch": "main" }
+{ "name": "__NAME__", "lang": "__LANG__", "repo": "__REPO__", "branch": "main", "reference": "__REFERENCE__" }
