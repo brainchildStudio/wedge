@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -454,4 +454,13 @@ test("figma capture: captureId 없이 부르면 사용법 안내", () => {
   assert.match(r.stderr, /generate_figma_design/);
   assert.ok(existsSync(join(d, "scripts/figma-capture.mjs")));
   rmSync(d, { recursive: true });
+});
+
+test("링크로 불러도 실행(npx 처럼)", () => {
+  const base = tmp();
+  const link = join(base, "create-wedge");
+  symlinkSync(CLI, link);
+  const r = spawnSync(process.execPath, [link, join(base, "app"), "--yes"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(existsSync(join(base, "app", "DESIGN.md")));
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // create-wedge <폴더> [--yes] [--name 이름] [--color #hex] [--secondary #hex] [--lang ko|en] [--repo owner/name] [--from <참고 주소>]
-import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline/promises";
@@ -85,6 +85,16 @@ async function main() {
   console.log(`\n${target} 생성 완료\n\n  cd ${args.dir}\n  pnpm install\n${measure}  pnpm dev\n`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// npx 는 node_modules/.bin 의 링크로 부르므로 실제 경로로 비교
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   main().catch((e) => { console.error(e.message); process.exit(1); });
 }
