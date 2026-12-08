@@ -46,22 +46,22 @@ MIT. The bundled Pretendard font is under the SIL OFL 1.1 (`template/public/font
 
 # 웨지
 
-팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 명령 한 줄로 세웁니다.
+팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 명령 한 줄로 세워요.
 
 ```bash
 npm create wedge my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
-이름, 브랜드 색, 언어(한국어·영어)를 묻고, 여덟 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마)를 가진 Vite + React + TypeScript 앱을 만듭니다.
+이름, 브랜드 색, 언어(한국어·영어)를 묻고, 여덟 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마)를 가진 Vite + React + TypeScript 앱을 만들어요.
 
-- **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 75개가 됩니다.
-- **컴포넌트**: 다이얼을 따라가는 기본 12종. `pnpm lint` 가 화면이 토큰만 쓰는지 검사합니다.
-- **화면과 흐름도**: `src/screens/` 에 화면당 파일 하나, 각 화면의 `meta.next` 로 흐름도를 그립니다.
-- **변경 기록과 리뷰**: 변경 기록은 `git log` 에서, 리뷰 댓글은 레포 안 JSON 파일로 저장합니다(서버 없음).
-- **에이전트용 규칙**: `DESIGN.md`, `llms.txt`, `AGENTS.md` 와 `.claude/skills/`, `.agents/skills/` 의 스킬 여섯 개.
-- **실측**: `pnpm measure <주소> --write` 로 참고 사이트에서 첫 토큰을 읽습니다(Chrome 필요).
-- **확인**: `pnpm shots` 가 폰 390·PC 1440 을 찍고 넘침, 작은 터치 영역, 낮은 대비를 잡습니다.
-- **피그마**: `pnpm figma push | pull | read` 로 토큰을 Figma 변수로 보냈다가 되돌립니다.
+- **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 75개가 돼요.
+- **컴포넌트**: 다이얼을 따라가는 기본 12종이 들어 있어요. `pnpm lint` 가 화면이 토큰만 쓰는지 검사해요.
+- **화면과 흐름도**: `src/screens/` 에 화면당 파일 하나, 각 화면의 `meta.next` 로 흐름도를 그려요.
+- **변경 기록과 리뷰**: 변경 기록은 `git log` 에서, 리뷰 댓글은 레포 안 JSON 파일로 저장해요(서버 없음).
+- **에이전트용 규칙**: `DESIGN.md`, `llms.txt`, `AGENTS.md` 와 `.claude/skills/`, `.agents/skills/` 의 스킬 여섯 개가 들어 있어요.
+- **실측**: `pnpm measure <주소> --write` 로 참고 사이트에서 첫 토큰을 읽어요(Chrome 필요).
+- **확인**: `pnpm shots` 가 폰 390·PC 1440 을 찍고 넘침, 작은 터치 영역, 낮은 대비를 잡아요.
+- **피그마**: `pnpm figma push | pull | read` 로 토큰을 Figma 변수로 보냈다가 되돌려요.
 
-Node 20 이상과 pnpm 이 필요합니다. 라이선스는 MIT, 함께 든 Pretendard 글꼴은 SIL OFL 1.1 입니다.
+Node 20 이상과 pnpm 이 필요해요. 라이선스는 MIT이고, 함께 든 Pretendard 글꼴은 SIL OFL 1.1이에요.
