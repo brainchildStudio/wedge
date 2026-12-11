@@ -3,3 +3,6 @@ dist
 .DS_Store
 # 생성기 시험 산출물
 .tmp
+
+.omc/state/
+**/.omc/state/
