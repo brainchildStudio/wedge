@@ -75,9 +75,18 @@ async function main() {
   const ask = !args.yes && process.stdin.isTTY;
   if (ask) {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
-    if (!args.name) name = (await rl.question(`이름 (${name}): `)).trim() || name;
-    if (!args.color) color = (await rl.question(`브랜드 색 hex (${color}): `)).trim() || color;
-    if (!args.lang) lang = (await rl.question(`언어 ko/en (${lang}): `)).trim() || lang;
+    // 틀린 값은 그 자리에서 다시 묻는다. 빈 입력(엔터)은 괄호 안 기본값
+    const prompt = async (label, def, ok, hint) => {
+      for (;;) {
+        const v = (await rl.question(`${label} (${def}): `)).trim() || def;
+        if (ok(v)) return v;
+        console.log(`  ${hint}`);
+      }
+    };
+    console.log("엔터를 누르면 괄호 안 기본값을 써요.");
+    if (!args.name) name = await prompt("이름", name, () => true, "");
+    if (!args.color) color = await prompt("브랜드 색 hex", color, (v) => HEX.test(v), "#rrggbb 형식으로 입력해 주세요. 예: #4f46e5");
+    if (!args.lang) lang = await prompt("언어 ko/en", lang, (v) => ["ko", "en"].includes(v), "ko 또는 en 으로 입력해 주세요.");
     rl.close();
   }
   scaffold({ target, name, color, secondary: args.secondary, lang, repo: args.repo, from: args.from });
