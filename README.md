@@ -7,7 +7,7 @@ npm create wedge my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
-The generator asks for a name, a brand color and a language (Korean or English). You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.
+The generator asks for a name, a brand color and a language (Korean or English). You get a Vite + React + TypeScript app with nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules.
 
 - **Tokens**: a few dials in `tokens/tokens.json` (brand, secondary, neutral temperature, radius, type scale, density) become 75 tokens for light and dark.
 - **Components**: 12 basics that follow the dials. `pnpm lint` keeps screens on tokens.
@@ -53,7 +53,7 @@ npm create wedge my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
-이름, 브랜드 색, 언어(한국어·영어)를 묻고, 여덟 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마)를 가진 Vite + React + TypeScript 앱을 만들어요.
+이름, 브랜드 색, 언어(한국어·영어)를 묻고, 아홉 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마, 규칙)를 가진 Vite + React + TypeScript 앱을 만들어요.
 
 - **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 75개가 돼요.
 - **컴포넌트**: 다이얼을 따라가는 기본 12종이 들어 있어요. `pnpm lint` 가 화면이 토큰만 쓰는지 검사해요.
