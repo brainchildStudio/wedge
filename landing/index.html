@@ -161,6 +161,32 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.2;letter-spacing:-.04em;font-w
 .cols.in .role:nth-child(3) .tags a:nth-child(1){transition-delay:.84s}
 .cols.in .role:nth-child(3) .tags a:nth-child(2){transition-delay:.94s}
 
+/* 파일 예시와 자주 묻는 질문: 좁은 한 칸, 박스 없이 굵기와 색으로만 위계 */
+.nr{width:min(720px,100% - 48px);margin-inline:auto}
+.nr code{font:500 .86em var(--m);color:var(--ink);background:rgba(255,255,255,.07);border-radius:5px;padding:1px 6px;word-break:normal;white-space:nowrap}
+.files{padding:40px 0 60px}
+.files .sec-p{margin-top:16px}
+.cb{margin-top:28px;border:1px solid var(--line2);border-radius:14px;background:rgba(0,0,0,.4);overflow:hidden}
+.cb .fn{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--line);font:500 12.5px var(--m);color:var(--ink3)}
+.cb .fn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px rgba(255,220,74,.5)}
+.cb pre{margin:0;padding:18px 20px;font:500 14px/1.8 var(--m);color:var(--ink);white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.cb pre .ky{color:var(--bt)}.cb pre .sv{color:var(--gh)}
+.rule{margin-top:18px;color:var(--ink2);font-size:15.5px;text-wrap:pretty}
+.faq{padding:40px 0 100px}
+.faq dl{margin-top:40px;display:grid;gap:34px}
+.faq dt{font-size:17px;font-weight:650;letter-spacing:-.025em;color:var(--ink)}
+.faq dd{margin:6px 0 0;font-size:15.5px;color:var(--ink2);text-wrap:pretty}
+.faq dd a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}.faq dd a:hover{color:var(--ink)}
+.alt{margin-top:10px;font-size:14px;color:var(--ink3)}
+.alt a{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}.alt a:hover{color:var(--ink)}
+.agent{position:relative;width:min(640px,100%);text-align:left;margin-top:14px;scroll-margin-top:90px}
+.agent .ah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:15px;font-weight:560;letter-spacing:-.02em;color:var(--ink2)}
+.agent pre{margin:0;padding:16px 18px;border:1px solid var(--line2);border-radius:14px;background:rgba(0,0,0,.4);font:500 13px/1.75 var(--m);color:#d6d6cf;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.agent pre b{font-weight:500;color:var(--bt)}
+.copy.sm{min-height:44px;min-width:76px;padding:0 16px;font-size:14px;border-radius:12px;background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.copy.sm:hover{background:rgba(255,255,255,.08)}
+@media(max-width:620px){.cb pre{font-size:13px;padding:16px}.faq dl{gap:30px}}
+
 /* 마지막 */
 .final{padding:60px 0 130px}
 .final .glass{padding:64px 56px 72px;text-align:center;display:grid;justify-items:center;gap:20px;overflow:hidden}
@@ -242,7 +268,7 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
 <header class="nav"><div class="wrap">
   <a class="logo" href="#top"><img src="assets/mark-66.png" width="26" height="26" alt="">Wedge</a>
   <nav aria-label="주요 메뉴" data-a="nav">
-    <a href="#story" data-t data-en="How it works">진행 방식</a><a href="#roles" data-t data-en="Roles">역할</a><a href="#start" data-t data-en="Start">시작</a>
+    <a href="#story" data-t data-en="How it works">진행 방식</a><a href="#roles" data-t data-en="Roles">역할</a><a href="#faq" data-t data-en="Questions">질문</a><a href="#start" data-t data-en="Start">시작</a>
   </nav>
   <div class="lang" role="group" aria-label="언어"><button data-l="ko" aria-pressed="true">KO</button><button data-l="en" aria-pressed="false">EN</button></div>
 </div></header>
@@ -254,6 +280,7 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
     <h1 data-t data-en="A design workspace<br>your team and <em>AI</em> both read">AI가 바로 읽고 고치는<br>팀의 <em>디자인 작업 웹</em></h1>
     <p class="lead" data-t data-en="One command sets up tokens, components, screens, flows, a change log and reviews in one place. The code is the source of truth, so AI reads it and edits it directly.">명령 한 줄로 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰를 한곳에 세워요. 화면의 정본이 코드라서 AI가 읽고 그대로 고쳐요.</p>
     <div class="cmd"><code><b>npm create</b> wedge my-design</code></div>
+    <p class="alt"><span data-t data-en="Or">또는</span> <a href="#agent" data-t data-en="hand it to your agent ↓">에이전트에게 맡기기 ↓</a></p>
     <p class="sub"><span data-t data-en="Needs Node 20+ and pnpm.">Node 20 이상과 pnpm이 필요해요.</span> <a href="https://github.com/brainchildStudio/wedge" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
     <ol class="fx-steps" id="fxsteps" aria-label="세 걸음" data-label-en="Three steps">
       <li class="s on"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln"><i></i></li>
@@ -345,12 +372,45 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
   </div>
 </div></section>
 
+<section class="files" id="files"><div class="nr">
+  <h2 class="rv" data-t data-en="The dials are one file">다이얼은 파일 하나</h2>
+  <p class="sec-p rv" data-t data-en="This is the <code>tokens/tokens.json</code> that <code>npm create wedge</code> writes. These six values become 75 tokens.">만들어지는 <code>tokens/tokens.json</code> 이에요. 여기 값 여섯 개가 토큰 75개가 돼요.</p>
+  <div class="cb rv"><div class="fn">tokens/tokens.json</div><pre><span class="ky">"dials"</span>: {
+  <span class="ky">"brand"</span>: <span class="sv">"#ffdc4a"</span>,
+  <span class="ky">"secondary"</span>: <span class="sv">"#4b5bf0"</span>,
+  <span class="ky">"neutral"</span>: <span class="sv">"warm"</span>,
+  <span class="ky">"radius"</span>: 10,
+  <span class="ky">"scale"</span>: 100,
+  <span class="ky">"density"</span>: <span class="sv">"regular"</span>
+}</pre></div>
+  <p class="rule rv" data-t data-en="<code>pnpm dev</code> and <code>pnpm build</code> regenerate the tokens from this file. If a screen uses a value outside the tokens, <code>pnpm lint</code> catches it."><code>pnpm dev</code> 와 <code>pnpm build</code> 가 이 파일에서 토큰을 다시 만들어요. 화면이 토큰 밖의 값을 쓰면 <code>pnpm lint</code> 가 잡아요.</p>
+</div></section>
+
+<section class="faq" id="faq"><div class="nr">
+  <h2 class="rv" data-t data-en="Questions">자주 묻는 질문</h2>
+  <dl class="rv">
+    <div><dt data-t data-en="Do I need an account or a server?">계정이나 서버가 필요한가요?</dt><dd data-t data-en="No. The app runs on your machine with <code>pnpm dev</code>. Review comments are files in your repo, so there is no server.">필요 없어요. 앱은 내 컴퓨터에서 <code>pnpm dev</code> 로 떠요. 리뷰 댓글도 서버 없이 레포 안 파일로 남아요.</dd></div>
+    <div><dt data-t data-en="What do I need installed?">무엇이 있어야 하나요?</dt><dd data-t data-en="Node 20+ and pnpm. <code>pnpm measure</code>, which measures a reference site, also needs Chrome, and <code>pnpm figma</code> needs Figma MCP.">Node 20 이상과 pnpm이요. 참고 사이트를 재는 <code>pnpm measure</code> 는 설치된 Chrome이, 피그마로 보내는 <code>pnpm figma</code> 는 Figma MCP가 더 필요해요.</dd></div>
+    <div><dt data-t data-en="What does it ask during setup?">설치 중에 무엇을 묻나요?</dt><dd data-t data-en="A name, a brand color and a language (ko or en). Press Enter to take the default in parentheses: the folder name, <code>#4f46e5</code> and <code>ko</code>. Add <code>--yes</code> to skip the questions.">이름, 브랜드 색, 언어(ko 또는 en) 셋이에요. 엔터만 누르면 괄호 안 기본값(폴더 이름, <code>#4f46e5</code>, <code>ko</code>)을 써요. 질문 없이 만들려면 <code>--yes</code> 를 붙여요.</dd></div>
+    <div><dt data-t data-en="Where does my design live?">내 디자인은 어디에 남나요?</dt><dd data-t data-en="All of it is files in your repo. Tokens are in <code>tokens/tokens.json</code>, screens in <code>src/screens/</code>, and reviews are JSON files in <code>reviews/</code>. The change log is read from <code>git log</code>.">전부 내 레포 안 파일이에요. 토큰은 <code>tokens/tokens.json</code>, 화면은 <code>src/screens/</code>, 리뷰는 <code>reviews/</code> 의 JSON이고, 변경 기록은 <code>git log</code> 에서 읽어요.</dd></div>
+    <div><dt data-t data-en="What if Wedge goes away?">웨지가 사라지면요?</dt><dd data-t data-en="The generated app is a plain folder in your repo, and it has no package that depends on Wedge. The license is MIT.">만들어진 앱은 내 폴더에 통째로 있고, 웨지에 기대는 패키지가 없어요. 라이선스는 MIT예요.</dd></div>
+    <div><dt data-t data-en="Where is the code?">코드는 어디 있나요?</dt><dd data-t data-en="On <a href=&quot;https://github.com/brainchildStudio/wedge&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;>GitHub</a>, and the package is on <a href=&quot;https://www.npmjs.com/package/create-wedge&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;>npm</a>. Issues are taken on GitHub.">
+<a href="https://github.com/brainchildStudio/wedge" target="_blank" rel="noopener noreferrer">GitHub</a> 에 있고, 패키지는 <a href="https://www.npmjs.com/package/create-wedge" target="_blank" rel="noopener noreferrer">npm</a> 에 있어요. 이슈는 GitHub에서 받아요.</dd></div>
+  </dl>
+</div></section>
+
 <section class="final" id="start"><div class="wrap"><div class="glass">
   <div class="endmk" id="endmk" aria-hidden="true"><img class="endmk-static" src="assets/mark-hero.png" width="1024" height="1024" alt=""></div>
   <h2 data-t data-en="Start with one line">한 줄로 시작</h2>
   <p class="fstory" data-t data-en="Potters wedge the clay before they shape it. Set tokens and rules before screens.">빚기 전에 흙부터 고르듯, 화면 전에 토큰과 규칙부터 정해요.</p>
   <ol class="endsteps" aria-label="세 걸음" data-label-en="Three steps"><li class="s"><i class="dot"></i><span data-t data-en="Build">세우기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Hand over">맡기기</span></li><li class="ln" aria-hidden="true"></li><li class="s"><i class="dot"></i><span data-t data-en="Review">리뷰</span></li></ol>
   <div class="cmd"><code id="endcmd"><b>npm create</b> wedge my-design</code><button class="copy" id="copy" type="button" aria-live="polite"><span class="c1" data-t data-en="Copy">복사</span><span class="c2" data-t data-en="Copied">복사됨</span></button></div>
+  <div class="agent" id="agent"><div class="ah"><span data-t data-en="Or hand it to your agent">또는 에이전트에게 맡기기</span><button class="copy sm" id="copy2" type="button" aria-live="polite"><span class="c1" data-t data-en="Copy">복사</span><span class="c2" data-t data-en="Copied">복사됨</span></button></div>
+    <pre id="agentreq" data-t data-en="Set up a design workspace with npm create wedge my-design --yes --lang en.
+Then run pnpm install and pnpm dev.
+Read AGENTS.md and DESIGN.md in the new folder first.">npm create wedge my-design --yes --lang ko 로 디자인 작업 웹을 만들어 주세요.
+pnpm install 과 pnpm dev 까지 해 주세요.
+만든 폴더의 AGENTS.md 와 DESIGN.md 를 먼저 읽어 주세요.</pre></div>
   <p class="note"><span data-t data-en="Open source, MIT.">오픈 소스, MIT.</span> <a href="https://github.com/brainchildStudio/wedge" target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a href="https://www.npmjs.com/package/create-wedge" target="_blank" rel="noopener noreferrer">npm ↗</a></p>
 </div></div></section>
 </main>
@@ -358,7 +418,7 @@ footer{border-top:1px solid var(--line);padding:72px 0 34px;background:rgba(255,
 <footer><div class="wrap">
   <div class="fb">
     <div><a class="logo" href="#top"><img class="fmk" src="assets/mark-66.png" srcset="assets/mark-66.png 1x,assets/mark-132.png 2x" width="44" height="44" alt="">Wedge</a><p data-t data-en="A design workspace that AI reads and edits">AI가 읽고 고치는 팀의 디자인 작업 웹</p><p class="fname" data-t data-en="Wedge: the first step in pottery, kneading clay smooth before shaping it.">웨지(wedge)는 흙을 빚기 전에 반죽해 고르는 첫 단계예요.</p></div>
-    <nav aria-label="제품" data-label-en="Product"><h3 data-t data-en="Product">제품</h3><ul><li><a href="#story" data-t data-en="How it works">진행 방식</a></li><li><a href="#roles" data-t data-en="Roles">역할</a></li><li><a href="#start" data-t data-en="Start">시작</a></li></ul></nav>
+    <nav aria-label="제품" data-label-en="Product"><h3 data-t data-en="Product">제품</h3><ul><li><a href="#story" data-t data-en="How it works">진행 방식</a></li><li><a href="#roles" data-t data-en="Roles">역할</a></li><li><a href="#faq" data-t data-en="Questions">질문</a></li><li><a href="#start" data-t data-en="Start">시작</a></li></ul></nav>
     <nav aria-label="둘러보기" data-label-en="Explore"><h3 data-t data-en="Explore">둘러보기</h3><ul><li><a href="https://brainchild.studio" target="_blank" rel="noopener noreferrer">BrainChild Studio ↗</a></li><li><a href="https://kiln.brainchild.studio" target="_blank" rel="noopener noreferrer">Kiln ↗</a></li><li><a href="https://pinch.brainchild.studio" target="_blank" rel="noopener noreferrer">Pinch ↗</a></li></ul></nav>
     <div><h3 data-t data-en="Made by">만든 곳</h3><ul><li>BrainChild</li><li><span data-t data-en="Contact">문의</span><a href="mailto:hello@brainchild.works">hello@brainchild.works</a></li></ul></div>
   </div>
@@ -530,10 +590,12 @@ document.querySelectorAll('.role .tags a').forEach(a=>a.addEventListener('click'
     sLn.forEach((e,i)=>e.style.setProperty('--f',cl((p-th[i])/.18).toFixed(3)))}
   const ereq=()=>{if(!et){et=true;requestAnimationFrame(endUpd)}};
   addEventListener('scroll',ereq,{passive:true});addEventListener('resize',ereq);endUpd();
-  const b=document.getElementById('copy'),t='npm create wedge my-design';let tm=0;
-  b.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
-    b.classList.add('done');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('done'),1800)});
+  const bindCopy=(b,get)=>{let tm=0;
+    b.addEventListener('click',async()=>{const t=get();
+      try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
+      b.classList.add('done');clearTimeout(tm);tm=setTimeout(()=>b.classList.remove('done'),1800)})};
+  bindCopy(document.getElementById('copy'),()=>'npm create wedge my-design');
+  bindCopy(document.getElementById('copy2'),()=>document.getElementById('agentreq').textContent);
 })();
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
