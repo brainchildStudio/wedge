@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { buildTokens, type Dials } from "../../scripts/tokens-engine.mjs";
 import { t } from "../copy";
 import { dials as initial } from "../dials";
@@ -22,7 +22,7 @@ const href = (id: CompId | null) => `#/components${id ? `/${id}` : ""}`;
 const range = (label: string, value: number, min: number, max: number, step: number, on: (v: number) => void) => (
   <label className="ui-field">
     <span className="ui-label">{label} {value}</span>
-    <input className="dial-range" type="range" min={min} max={max} step={step} value={value} onChange={(e) => on(Number(e.target.value))} />
+    <input className="dial-range" type="range" min={min} max={max} step={step} value={value} style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties} onChange={(e) => on(Number(e.target.value))} />
   </label>
 );
 

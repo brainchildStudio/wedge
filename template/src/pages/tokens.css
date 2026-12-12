@@ -19,11 +19,10 @@
 .tk-field { display: grid; gap: var(--space-2); min-width: 0; }
 .tk-dials { display: grid; gap: var(--space-4); }
 .tk-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tk-range { width: 100%; min-height: var(--control-h); accent-color: var(--accent-default); }
 .tk-range:focus-visible, .tk-brand:focus-within { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 
-.tk-brand { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: var(--stroke-1) solid var(--border-strong); border-radius: var(--radius-3); background: var(--surface-sunken); cursor: pointer; transition: border-color var(--motion-fast); }
-.tk-brand:hover { border-color: var(--text-muted); }
+.tk-brand { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-sunken); cursor: pointer; transition: border-color var(--motion-fast); }
+.tk-brand:hover { border-color: var(--border-strong); }
 .tk-brand-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .tk-brand-face { flex: none; width: var(--space-7); height: var(--space-7); border-radius: var(--radius-3); background: var(--tk-bg); box-shadow: inset 0 0 0 var(--stroke-1) var(--border-default); }
 .tk-brand-text { display: grid; gap: var(--space-1); }

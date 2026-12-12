@@ -22,5 +22,12 @@ a { color: var(--secondary-text); }
 
 /* 다이얼 막대(컴포넌트 화면) */
 .dial-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-4); align-items: end; margin-bottom: var(--space-2); }
-.dial-range { width: 100%; min-height: var(--control-h); accent-color: var(--accent-default); }
-.dial-color { width: 100%; min-height: var(--control-h); padding: var(--space-1); border: var(--stroke-1) solid var(--border-strong); border-radius: var(--radius-2); background: var(--surface-sunken); cursor: pointer; }
+/* 슬라이더: 얇은 트랙(채운 쪽만 주색), 작은 손잡이. --fill 은 화면이 값으로 넣음 */
+:is(.dial-range, .tk-range) { -webkit-appearance: none; appearance: none; width: 100%; min-height: var(--control-h); margin: 0; background: transparent; cursor: pointer; }
+:is(.dial-range, .tk-range)::-webkit-slider-runnable-track { height: var(--space-1); border-radius: var(--radius-full); background: linear-gradient(to right, var(--accent-default) var(--fill, 50%), var(--border-default) var(--fill, 50%)); }
+:is(.dial-range, .tk-range)::-moz-range-track { height: var(--space-1); border-radius: var(--radius-full); background: var(--border-default); }
+:is(.dial-range, .tk-range)::-moz-range-progress { height: var(--space-1); border-radius: var(--radius-full); background: var(--accent-default); }
+:is(.dial-range, .tk-range)::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--space-4); height: var(--space-4); margin-top: calc((var(--space-1) - var(--space-4)) / 2); border-radius: var(--radius-full); background: var(--surface-raised); border: var(--stroke-1) solid var(--border-strong); box-shadow: var(--shadow-1); }
+:is(.dial-range, .tk-range)::-moz-range-thumb { width: var(--space-4); height: var(--space-4); border-radius: var(--radius-full); background: var(--surface-raised); border: var(--stroke-1) solid var(--border-strong); box-shadow: var(--shadow-1); }
+.dial-color { width: 100%; min-height: var(--control-h); padding: var(--space-1); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-2); background: var(--surface-sunken); cursor: pointer; }
+.dial-color:hover { border-color: var(--border-strong); }

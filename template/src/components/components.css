@@ -35,9 +35,9 @@
 .ui-label { font-size: var(--text-sm); font-weight: 600; letter-spacing: -0.005em; color: var(--text-default); }
 .ui-msg { font-size: var(--text-sm); color: var(--text-muted); }
 .ui-msg-error { color: var(--danger-text); }
-.ui-input, .ui-select-el { width: 100%; min-height: var(--control-h); padding: 0 var(--space-3); border: var(--stroke-1) solid var(--border-strong); border-radius: var(--radius-2); background: var(--surface-sunken); color: var(--text-default); font: inherit; font-size: var(--text-md); }
+.ui-input, .ui-select-el { width: 100%; min-height: var(--control-h); padding: 0 var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-2); background: var(--surface-sunken); color: var(--text-default); font: inherit; font-size: var(--text-md); }
 .ui-input::placeholder { color: var(--text-muted); }
-:is(.ui-input, .ui-select-el):is(:hover, [data-state="hover"]):not(:disabled) { border-color: var(--text-muted); }
+:is(.ui-input, .ui-select-el):is(:hover, [data-state="hover"]):not(:disabled) { border-color: var(--border-strong); }
 :is(.ui-input, .ui-select-el):is(:focus-visible, [data-state="focus"]) { border-color: var(--focus-ring); }
 :is(.ui-input, .ui-select-el)[aria-invalid="true"] { border-color: var(--danger-default); }
 :is(.ui-input, .ui-select-el):disabled { background: var(--surface-raised); color: var(--text-muted); border-color: var(--border-default); box-shadow: none; cursor: not-allowed; }

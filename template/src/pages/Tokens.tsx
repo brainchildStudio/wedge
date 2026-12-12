@@ -140,7 +140,7 @@ export default function Tokens() {
   const slider = (label: string, v: number, min: number, max: number, step: number, on: (n: number) => void) => (
     <label className="tk-field">
       <span className="tk-label">{label}<output>{v}</output></span>
-      <input className="tk-range" type="range" min={min} max={max} step={step} value={v} onChange={(e) => on(Number(e.target.value))} />
+      <input className="tk-range" type="range" min={min} max={max} step={step} value={v} style={{ "--fill": `${((v - min) / (max - min)) * 100}%` } as CSSProperties} onChange={(e) => on(Number(e.target.value))} />
     </label>
   );
 
