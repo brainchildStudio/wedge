@@ -22,7 +22,7 @@
 - touch/min-44: touch targets are at least 44px tall
 - copy/no-emdash: no em-dashes
 - font/no-serif: no serif fonts (font is `--font-sans`, Pretendard)
-- Depth comes from `--edge-hi` (light top edge) and surface brightness steps. The light `--stage-light` appears in one place per screen, dark mode only. No glass surfaces or glows
+- Depth comes from `--edge-hi` (light top edge) and surface brightness steps. Surfaces are matte, focus uses `--focus-ring`, lines and ticks use `--accent-mark`. No glass surfaces or glows
 - Dark is the default (`data-theme="dark"`). Check that light mode holds up too
 
 ## Workflow

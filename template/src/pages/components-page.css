@@ -7,7 +7,7 @@
 .cp-top .lead { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
 .cp-dial-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-4) 0 var(--space-3); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); background: var(--surface-raised); color: var(--text-default); font: inherit; font-weight: 600; cursor: pointer; transition: background var(--motion-fast); }
 .cp-dial-btn:hover { background: color-mix(in srgb, var(--surface-raised), var(--text-default) 7%); }
-:is(.cp-dial-btn, .cp-list a, .cp-tile, .cp-pager a, .cp-code pre, .cp-crumb a):focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+:is(.cp-dial-btn, .cp-list a, .cp-tile, .cp-pager a, .cp-code pre, .cp-crumb a):focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .cp-chev { width: 1.25rem; height: 1.25rem; transition: transform var(--motion-fast); }
 .cp-dial-btn[aria-expanded="true"] .cp-chev { transform: rotate(180deg); }
 .cp-dials[hidden] { display: none; }
@@ -107,7 +107,7 @@
 .cp-all > li { display: grid; }
 .cp-tile { display: grid; grid-template-rows: auto 1fr; border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-raised); color: var(--text-default); text-decoration: none; overflow: hidden; transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
 .cp-tile:hover { border-color: var(--border-strong); }
-.cp-mini { display: grid; align-items: center; height: 10rem; padding: var(--space-4); border-bottom: var(--stroke-1) solid var(--border-default); background: var(--surface-sunken); overflow: hidden; pointer-events: none; }
+.cp-mini { display: grid; align-items: center; height: 10rem; padding: var(--space-4); border-bottom: var(--stroke-1) solid var(--border-default); background: var(--surface-canvas); overflow: hidden; pointer-events: none; }
 .cp-mini > span { display: block; min-width: 0; }
 .cp-tile-meta { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-content: start; padding: var(--space-3) var(--space-4); }
 .cp-tile-name { font-weight: 700; }

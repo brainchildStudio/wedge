@@ -23,7 +23,7 @@
 - copy/button-noun: 버튼 문구는 명사형
 - copy/no-emdash: 긴 줄표 금지
 - font/no-serif: 세리프 글꼴 금지(글꼴은 `--font-sans`, Pretendard)
-- 깊이는 `--edge-hi`(위쪽 밝은 선)와 면 밝기 차로. 빛 `--stage-light` 는 어둡게에서 화면당 한 곳만. 유리 면, 글로우 금지
+- 깊이는 `--edge-hi`(위쪽 밝은 선)와 면 밝기 차로. 면은 무광, 포커스는 `--focus-ring`, 선·눈금은 `--accent-mark`. 유리 면, 글로우 금지
 - 기본은 어둡게(`data-theme="dark"`). 밝게에서도 깨지지 않는지 확인
 
 ## 작업 순서

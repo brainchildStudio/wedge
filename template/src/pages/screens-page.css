@@ -25,7 +25,7 @@
 .sp-thumb-hit { min-height: var(--control-h); padding: 0; border: 0; background: transparent; color: var(--text-default); font: inherit; text-align: left; cursor: pointer; }
 .sp-thumb-hit::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-3); }
 .sp-thumb-hit:focus-visible { outline: none; }
-.sp-thumb-hit:focus-visible::after { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+.sp-thumb-hit:focus-visible::after { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .sp-thumb-name { font-size: var(--text-sm); font-weight: 600; }
 .sp-thumb[data-on] .sp-thumb-name { font-weight: 700; }
 
@@ -46,7 +46,7 @@
 .sp-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .sp-tag { padding: var(--space-1) var(--space-2); border-radius: var(--radius-2); background: var(--surface-sunken); color: var(--text-default); font-family: var(--font-mono); font-size: var(--text-xs); }
 .sp-more { min-height: var(--control-h); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--accent-text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
-.sp-more:focus-visible, .sp-code:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); border-radius: var(--radius-2); }
+.sp-more:focus-visible, .sp-code:focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); border-radius: var(--radius-2); }
 .sp-ask { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--stroke-1) solid var(--border-default); }
 .sp-ask-title { margin: 0; font-size: var(--text-lg); }
 .sp-code { max-height: 9rem; overflow: auto; border: var(--stroke-1) solid var(--border-default); }

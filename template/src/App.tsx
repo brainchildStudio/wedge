@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { studioName, t } from "./copy";
 import { Input, Switch } from "./components";
-import { nav, type NavKey } from "./nav";
+import { nav, navGroups, type NavKey } from "./nav";
 import Home from "./pages/Home";
 import Tokens from "./pages/Tokens";
 import Components from "./pages/Components";
@@ -14,6 +14,9 @@ import Rules from "./pages/Rules";
 import { screens } from "./screens";
 import tokenIndex from "./tokens.index.json";
 import lintResult from "./lint.result.json";
+
+// 메뉴 줄 오른쪽에 붙는 실제 개수
+const counts: Partial<Record<NavKey, number>> = { tokens: tokenIndex.length, components: Object.keys(t.components.sections).length, screens: screens.length, rules: t.rules.items.length };
 
 const pages: Record<NavKey, () => React.JSX.Element> = { home: Home, tokens: Tokens, components: Components, screens: Screens, flows: Flows, changes: Changes, review: Review, figma: Figma, rules: Rules };
 
@@ -94,16 +97,26 @@ export default function App() {
           </button>
         </div>
         <nav aria-label={t.shell.navLabel}>
-          <ul className="rail-list">
-            {nav.map((n) => (
-              <li key={n.key}>
-                <a className="rail-link" href={`#/${n.key === "home" ? "" : n.key}`} aria-current={n.key === key ? "page" : undefined}>
-                  {n.icon}
-                  <span>{t.nav[n.key]}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {navGroups.map((g, gi) => (
+            <div className="rail-group" key={gi}>
+              {g.label && <p className="rail-label">{t.shell.groups[g.label]}</p>}
+              <ul className="rail-list">
+                {g.keys.map((k) => {
+                  const n = nav.find((x) => x.key === k)!;
+                  const count = counts[k];
+                  return (
+                    <li key={k}>
+                      <a className="rail-link" href={`#/${k === "home" ? "" : k}`} aria-current={k === key ? "page" : undefined}>
+                        {n.icon}
+                        <span className="rail-text">{t.nav[k]}</span>
+                        {count !== undefined && <span className="rail-count">{count}</span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
       </aside>
       {open && <button type="button" className="scrim" aria-label={t.shell.close} onClick={() => setOpen(false)} />}

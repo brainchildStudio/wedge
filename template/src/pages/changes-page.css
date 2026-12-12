@@ -54,7 +54,7 @@
 .ch-files-btn:hover { color: var(--text-default); }
 .ch-chev { width: var(--space-4); height: var(--space-4); transition: transform var(--motion-fast); }
 .ch-files-btn[aria-expanded="true"] .ch-chev { transform: rotate(180deg); }
-:is(.ch-screen, .ch-files-btn, .ch-setup):focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+:is(.ch-screen, .ch-files-btn, .ch-setup):focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .ch-files { margin: 0; padding: var(--space-2) var(--space-3); list-style: none; display: grid; gap: var(--space-1); border-radius: var(--radius-2); background: var(--surface-sunken); font-size: var(--text-xs); overflow-wrap: anywhere; }
 
 /* 빈 화면 */

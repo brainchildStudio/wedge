@@ -2,7 +2,7 @@
 
 .rd { display: grid; gap: var(--panel-gap); align-items: start; min-width: 0; }
 .rd button { font: inherit; }
-.rd button:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+.rd button:focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .rd-muted { color: var(--text-muted); font-size: var(--text-sm); margin: 0; }
 
 /* 왼쪽 목차 */

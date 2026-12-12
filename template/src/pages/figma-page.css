@@ -20,7 +20,7 @@
 .fg-rail-item { min-width: 0; border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-3); background: var(--surface-raised); box-shadow: inset 0 var(--stroke-1) 0 var(--edge-hi); transition: border-color var(--motion-fast); }
 .fg-rail-item[data-state="now"] { border-color: var(--text-default); box-shadow: inset 0 0 0 var(--stroke-1) var(--text-default); }
 .fg-rail-hit { width: 100%; min-height: var(--control-h); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 0; border-radius: inherit; background: transparent; color: var(--text-default); font: inherit; text-align: left; cursor: pointer; }
-.fg-rail-hit:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+.fg-rail-hit:focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .fg-rail-text { display: grid; min-width: 0; flex: 1; }
 .fg-rail-title { font-size: var(--text-sm); font-weight: 700; }
 .fg-rail-note { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
@@ -50,7 +50,7 @@
 .fg-alias::before { content: "→"; }
 .fg-alias-tag { padding: 0 var(--space-2); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-full); color: var(--accent-text); }
 .fg-fold summary { min-height: var(--control-h); display: flex; align-items: center; color: var(--text-muted); font-size: var(--text-sm); cursor: pointer; }
-.fg-fold summary:focus-visible, .fg-script:focus-visible, .fg-json:focus-visible { outline: var(--stroke-2) solid var(--accent-default); outline-offset: var(--stroke-2); }
+.fg-fold summary:focus-visible, .fg-script:focus-visible, .fg-json:focus-visible { outline: var(--stroke-2) solid var(--focus-ring); outline-offset: var(--stroke-2); }
 .fg-script, .fg-json { font-family: var(--font-mono); font-size: var(--text-xs); overflow: auto; }
 .fg-script { max-height: 10rem; white-space: pre; }
 .fg-json { max-height: 14rem; }

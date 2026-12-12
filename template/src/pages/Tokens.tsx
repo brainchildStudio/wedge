@@ -19,7 +19,7 @@ type Row = { name: string; kind: Kind; on?: string };
 const ROLES: { id: Role; rows: Row[] }[] = [
   { id: "surface", rows: [{ name: "surface-floor", kind: "fill" }, { name: "surface-canvas", kind: "fill" }, { name: "surface-raised", kind: "fill" }, { name: "surface-sunken", kind: "fill" }] },
   { id: "text", rows: [{ name: "text-default", kind: "text" }, { name: "text-muted", kind: "text" }, { name: "accent-text", kind: "text" }, { name: "secondary-text", kind: "text" }, { name: "danger-text", kind: "text" }] },
-  { id: "line", rows: [{ name: "border-default", kind: "line" }, { name: "border-strong", kind: "line" }] },
+  { id: "line", rows: [{ name: "border-default", kind: "line" }, { name: "border-strong", kind: "line" }, { name: "accent-mark", kind: "line" }, { name: "focus-ring", kind: "line" }] },
   { id: "accent", rows: [{ name: "accent-default", kind: "fill", on: "accent-on" }, { name: "accent-soft", kind: "fill" }, { name: "accent-on", kind: "on", on: "accent-default" }] },
   { id: "secondary", rows: [{ name: "secondary-default", kind: "fill", on: "secondary-on" }, { name: "secondary-soft", kind: "fill" }, { name: "secondary-on", kind: "on", on: "secondary-default" }] },
   { id: "danger", rows: [{ name: "danger-default", kind: "fill", on: "danger-on" }, { name: "danger-soft", kind: "fill" }, { name: "danger-on", kind: "on", on: "danger-default" }] },

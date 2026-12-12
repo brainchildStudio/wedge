@@ -18,7 +18,7 @@ a { color: var(--secondary-text); }
 /* 한글은 자간을 덜 벌림 */
 :lang(ko) :is(.cp-h, .rd-g-h, .rd-toc p, .rd-checks dt, .rail-title, .tk-label, .cp-crumb, .rd-crumb, .rd-lint-h, .cp-token-group dt, .home-h, .sp-facts dt, .ui-table th, .cp-code-bar) { letter-spacing: 0.02em; }
 
-.code { margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-2); white-space: pre-wrap; color: var(--text-default); }
+.code { margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-raised); border: var(--stroke-1) solid var(--border-default); border-radius: var(--radius-2); white-space: pre-wrap; color: var(--text-default); }
 
 /* 다이얼 막대(컴포넌트 화면) */
 .dial-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-4); align-items: end; margin-bottom: var(--space-2); }

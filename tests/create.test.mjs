@@ -67,7 +67,7 @@ test("토큰 엔진: 보조 색 대비(밝게, 어둡게), 생략하면 브랜�
       const { css, contrasts, index } = buildTokens({ brand: "#ffdc4a", secondary, neutral, radius: 8, scale: 100, density: "regular" });
       for (const [k, v] of Object.entries(contrasts)) assert.ok(v >= 4.5, `${secondary} ${neutral} ${k} ${v.toFixed(2)}`);
       for (const n of ["default", "soft", "text", "on"]) assert.match(css, new RegExp(`--secondary-${n}: #[0-9a-f]{6};`));
-      assert.equal(index.length, 75);
+      assert.equal(index.length, 77);
     }
   }
   const a = buildTokens({ brand: "#4f46e5", neutral: "warm", radius: 8, scale: 100, density: "regular" }).index;
@@ -281,8 +281,8 @@ test("figma CLI: push, pull, read(--write)", () => {
   vals["size/radius/4"] = 32;
   vals["size/radius/panel"] = 22;
   writeFileSync(join(d, "figma/received.json"), JSON.stringify(vals));
-  assert.match(run("read", "figma/received.json"), /radius: 10 -> 16/);
-  assert.equal(JSON.parse(read(d, "tokens/tokens.json")).dials.radius, 10);
+  assert.match(run("read", "figma/received.json"), /radius: 8 -> 16/);
+  assert.equal(JSON.parse(read(d, "tokens/tokens.json")).dials.radius, 8);
   run("read", "figma/received.json", "--write");
   assert.equal(JSON.parse(read(d, "tokens/tokens.json")).dials.radius, 16);
   assert.match(read(d, ".gitignore"), /^figma\/$/m);

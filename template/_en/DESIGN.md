@@ -30,15 +30,17 @@ Design rules for __NAME__. People and AI that build or edit screens use only the
 | Text on brand | `--accent-on` |
 | Soft brand background | `--accent-soft` |
 | Brand text | `--accent-text` |
+| Brand line and tick | `--accent-mark` |
+| Focus ring | `--focus-ring` |
 | Secondary | `--secondary-default` |
 | Text on secondary | `--secondary-on` |
 | Soft secondary background | `--secondary-soft` |
 | Secondary text | `--secondary-text` |
 
-- The two colors split by role and do not mix. Primary (`--accent-*`): main button, focus ring, switch on, input focus, light (`--stage-light`). Secondary (`--secondary-*`): button `tonal`, selected chip, tab indicator, link text
+- The two colors split by role and do not mix. Primary (`--accent-*`): main button, switch on, selection. In light mode a bright brand color such as yellow stays a fill with `--accent-on` text; use `--accent-text` only for text. Lines and bar ticks use `--accent-mark`, focus outlines use `--focus-ring`. Secondary (`--secondary-*`): button `tonal`, selected chip, tab indicator, link text
 
 - Dark is the default (`<html data-theme="dark">`). Light uses `data-theme="light"`; the top bar switch changes and remembers it
-- Default dials: neutral `warm` (warm dark ground), radius 10, type scale 100, density `regular`
+- Default dials: neutral `warm` (warm dark ground), radius 8, type scale 100, density `regular`
 - Text contrast is at least 4.5:1 on its background. The engine nudges lightness when it falls short
 
 ## 3. Depth and light
@@ -49,10 +51,10 @@ Rounded panels float above a floor. Depth comes from surface brightness steps an
 |---|---|---|
 | Light top edge | `--edge-hi` | Inner top line on panels, cards, pills (`inset 0 var(--stroke-1) 0 var(--edge-hi)`). Transparent in light mode |
 | Input well | `--shadow-well` | Inner shadow for sunken faces such as inputs and selects |
-| One light | `--stage-light` | One place per screen in dark mode (behind the home input, behind the primary button). Transparent in light mode |
+| Light | `--stage-light` | Transparent in both modes for the matte look (kept for compatibility) |
 | Floating layer | `--shadow-1`, `--shadow-2` | Only for things that float above: drawer, dialog, toast |
 
-- Do not spread `--stage-light` across the screen. No glows or decorative gradients
+- Surfaces are matte. Separate them with 1px lines and surface steps. No glows or decorative gradients
 - No glass (translucent, blurred) surfaces
 
 ## 4. Type

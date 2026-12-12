@@ -9,7 +9,7 @@ cd my-design && pnpm install && pnpm dev
 
 The generator asks for a name, a brand color and a language (Korean or English). You get a Vite + React + TypeScript app with nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules.
 
-- **Tokens**: a few dials in `tokens/tokens.json` (brand, secondary, neutral temperature, radius, type scale, density) become 75 tokens for light and dark.
+- **Tokens**: a few dials in `tokens/tokens.json` (brand, secondary, neutral temperature, radius, type scale, density) become 77 tokens for light and dark.
 - **Components**: 12 basics that follow the dials. `pnpm lint` keeps screens on tokens.
 - **Screens and flows**: one file per screen in `src/screens/`, flows drawn from each screen's `meta.next`.
 - **Changes and review**: change log from `git log`, review comments saved as JSON files in the repo (no server).
@@ -55,7 +55,7 @@ cd my-design && pnpm install && pnpm dev
 
 이름, 브랜드 색, 언어(한국어·영어)를 묻고, 아홉 페이지(홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마, 규칙)를 가진 Vite + React + TypeScript 앱을 만들어요.
 
-- **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 75개가 돼요.
+- **토큰**: `tokens/tokens.json` 의 다이얼 몇 개(브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도)가 밝게·어둡게 토큰 77개가 돼요.
 - **컴포넌트**: 다이얼을 따라가는 기본 12종이 들어 있어요. `pnpm lint` 가 화면이 토큰만 쓰는지 검사해요.
 - **화면과 흐름도**: `src/screens/` 에 화면당 파일 하나, 각 화면의 `meta.next` 로 흐름도를 그려요.
 - **변경 기록과 리뷰**: 변경 기록은 `git log` 에서, 리뷰 댓글은 레포 안 JSON 파일로 저장해요(서버 없음).

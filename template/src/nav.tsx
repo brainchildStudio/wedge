@@ -22,3 +22,11 @@ export const nav: { key: NavKey; icon: ReactNode }[] = [
 ];
 
 export const navIcon = (key: NavKey) => nav.find((n) => n.key === key)?.icon;
+
+// 왼쪽 메뉴의 묶음. 라벨이 없는 묶음은 맨 위에 붙음
+export const navGroups: { label?: "design" | "record" | "base"; keys: NavKey[] }[] = [
+  { keys: ["home"] },
+  { label: "design", keys: ["tokens", "components", "screens", "flows"] },
+  { label: "record", keys: ["changes", "review"] },
+  { label: "base", keys: ["figma", "rules"] },
+];
