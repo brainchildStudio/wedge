@@ -49,6 +49,7 @@
 .ui-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-h); padding: 0; border: 0; border-radius: var(--radius-2); background: none; color: var(--text-default); font-size: var(--text-md); text-align: left; }
 .ui-switch-track { position: relative; flex: none; width: calc(var(--space-6) + var(--space-1)); height: calc(var(--space-4) + var(--space-1) + var(--stroke-1)); border: var(--stroke-1) solid transparent; border-radius: var(--radius-full); background: var(--border-strong); transition: background var(--motion-fast); }
 .ui-switch-thumb { position: absolute; top: 50%; left: var(--space-1); width: var(--space-3); height: var(--space-3); margin-top: calc(var(--space-3) / -2); border-radius: var(--radius-full); background: var(--surface-raised); transition: left var(--motion-fast); }
+[data-theme="dark"] .ui-switch:not([aria-checked="true"]):not(:disabled) .ui-switch-thumb { background: var(--text-muted); }
 .ui-switch[aria-checked="true"] .ui-switch-track { background: var(--accent-default); border-color: var(--accent-mark); }
 .ui-switch[aria-checked="true"] .ui-switch-thumb { left: calc(100% - var(--space-3) - var(--space-1)); background: var(--accent-on); }
 .ui-switch:is(:hover, [data-state="hover"]):not(:disabled) .ui-switch-track { background: color-mix(in srgb, var(--border-strong), var(--text-default) 20%); }

@@ -94,7 +94,8 @@ export function buildTokens(dials, scope) {
   light["secondary-default"] = ensure(secondary, WHITE, ink);
   light["secondary-soft"] = tint(secondary, 0.92);
   light["secondary-text"] = ensureAll(secondary, [...lSurfaces, light["secondary-soft"]], ink);
-  light["border-strong"] = ensureAll(neutral[500], lSurfaces, ink, 3);
+  // 진한 선은 쓰지 않음: 한 단계 진한 선도 옅게(마우스 올림, 손잡이 테두리 정도). 구분은 면 채움 차이로
+  light["border-strong"] = mix(WHITE, anchor, 0.22);
   light["danger-default"] = ensure(DANGER, WHITE, ink);
   light["danger-soft"] = tint(DANGER, 0.9);
   light["danger-text"] = ensureAll(DANGER, [...lSurfaces, light["danger-soft"]], ink);
@@ -119,7 +120,7 @@ export function buildTokens(dials, scope) {
   dark["secondary-default"] = ensure(secondary, dark["surface-raised"], WHITE);
   dark["secondary-soft"] = mix(dCanvas, secondary, 0.16);
   dark["secondary-text"] = ensureAll(secondary, [...dSurfaces, dark["secondary-soft"]], WHITE);
-  dark["border-strong"] = ensureAll(mix(dCanvas, WHITE, 0.4), dSurfaces, WHITE, 3);
+  dark["border-strong"] = mix(dCanvas, WHITE, 0.2);
   dark["danger-default"] = ensure(DANGER, dark["surface-raised"], WHITE);
   dark["danger-soft"] = mix(dCanvas, DANGER, 0.2);
   dark["danger-text"] = ensureAll(DANGER, [...dSurfaces, dark["danger-soft"]], WHITE);
