@@ -1,9 +1,13 @@
 # Wedge
 
+> Wedge is frozen at 0.2.0 and gets no new features. Token checks and PR checks for an existing repo continue in Fettle (`npx @brainchildstudio/fettle init`).
+>
+> 웨지는 새 기능을 더하지 않아요. 기존 레포의 토큰 검사와 PR 점검은 Fettle(`npx @brainchildstudio/fettle init`)에서 이어져요.
+
 Scaffold a design workspace your team shares with AI agents, in one command.
 
 ```bash
-npm create wedge my-design
+npm create wedge@latest my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
@@ -21,7 +25,7 @@ The generator asks for a name, a brand color and a language (Korean or English).
 Start from a reference site:
 
 ```bash
-npm create wedge my-design -- --from https://example.com
+npm create wedge@latest my-design -- --from https://example.com
 cd my-design && pnpm install && pnpm measure --write
 ```
 
@@ -49,7 +53,7 @@ MIT. The bundled Pretendard font is under the SIL OFL 1.1 (`template/public/font
 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 명령 한 줄로 세워요.
 
 ```bash
-npm create wedge my-design
+npm create wedge@latest my-design
 cd my-design && pnpm install && pnpm dev
 ```
 
